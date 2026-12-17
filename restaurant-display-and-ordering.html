@@ -585,10 +585,18 @@ const SITE = {
      أو ضع data URI. النِسب ثابتة في التصميم: 4:3 للأصناف، 16:9 للهيرو، 1:1 للمعرض.
      ──────────────────────────────────────────────────────────────────────── */
   images: {
-    hero: "",
-    about: "",
-    gallery: ["", "", "", "", "", ""],
-    dishes: {}          // مفتاح لكل صنف: { "burger": "burger.jpg" }
+    hero: "images/hero.jpg",
+    about: "images/about.jpg",
+    gallery: ["images/gallery-1.jpg", "images/gallery-2.jpg", "images/gallery-3.jpg",
+              "images/gallery-4.jpg", "images/gallery-5.jpg", "images/gallery-6.jpg"],
+    dishes: {           // مفتاح لكل صنف: { "burger": "burger.jpg" }
+      caesar: "images/caesar.jpg",   soup: "images/soup.jpg",     hummus: "images/hummus.jpg",   fries: "images/fries.jpg",
+      burger: "images/burger.jpg",   pizza: "images/pizza.jpg",   pasta: "images/pasta.jpg",
+      chicken: "images/chicken.jpg", bowl: "images/bowl.jpg",
+      cheesecake: "images/cheesecake.jpg", brownie: "images/brownie.jpg", icecream: "images/icecream.jpg",
+      orange: "images/orange.jpg",   coffee: "images/coffee.jpg", tea: "images/tea.jpg",         water: "images/water.jpg",
+      "offer-lunch": "images/offer-lunch.jpg", "offer-family": "images/offer-family.jpg"
+    }
   },
 
   /* ── التصنيفات: المعرّف والاسم والترتيب ─────────────────────────────── */
