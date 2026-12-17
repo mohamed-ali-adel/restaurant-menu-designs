@@ -3,392 +3,1004 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FBF9F6">
+<meta name="theme-color" content="#F7F4EF">
 <meta name="robots" content="noindex, nofollow">
-<title>إدارة المحتوى — مطعم الرواق</title>
+<title>إدارة المطعم</title>
 <!--
-  لوحة إدارة المحتوى.
+  لوحة إدارة المحتوى — أقسام منفصلة، كل شاشة لمهمة واحدة.
   تكتب في content.json داخل المستودع عبر GitHub API، والصفحتان تقرآن نفس الملف.
   الرمز (token) يُحفظ في هذا المتصفح فقط، ولا يُرسل لأي جهة غير api.github.com.
 -->
 <style>
 :root{
-  --primary:#8C2F1F; --accent:#B8862B; --bg:#FBF9F6; --surface:#FFFFFF;
-  --text:#1D1A17; --text-soft:#5B554E; --hairline:#E7E1D8; --tint:#F3EDE5;
-  --danger:#A32B1C; --ok:#1F6B3A;
-  --radius:12px; --radius-lg:18px;
+  --primary:#8C2F1F; --accent:#B8862B; --bg:#F7F4EF; --surface:#FFFFFF; --surface-2:#FBF9F6;
+  --text:#1D1A17; --text-soft:#6B645B; --hairline:#E6DFD5; --tint:#F1EBE2;
+  --danger:#A32B1C; --ok:#1F6B3A; --warn:#8A6100;
+  --r-sm:10px; --r:14px; --r-lg:18px;
+  --sh-1:0 1px 2px rgba(29,26,23,.06);
+  --sh-2:0 8px 28px rgba(29,26,23,.12);
   --font:"Noto Sans Arabic","IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+  --tab-h:62px;
 }
 @media (prefers-color-scheme:dark){
-  :root{ --bg:#141210; --surface:#1C1917; --text:#F3EEE8; --text-soft:#B5ADA3;
-    --primary:#E0715A; --hairline:#2C2825; --tint:#221E1B; --danger:#F08A76; --ok:#7BC49A; }
+  :root{ --bg:#121110; --surface:#1B1815; --surface-2:#171512; --text:#F2EDE6; --text-soft:#ABA398;
+    --primary:#E0715A; --hairline:#2C2825; --tint:#221E1A; --danger:#F08A76; --ok:#7BC49A; --warn:#E0B45C;
+    --sh-1:0 1px 2px rgba(0,0,0,.4); --sh-2:0 8px 28px rgba(0,0,0,.5); }
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;
+  min-height:100dvh}
 a{color:var(--primary)}
-.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--hairline)}
-.bar-in{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
-.bar h1{margin:0;font-size:17px;line-height:1.3}
-.bar p{margin:2px 0 0;font-size:12px;color:var(--text-soft)}
-main{max-width:880px;margin:0 auto;padding:16px}
-.card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-lg);margin:0 0 14px;overflow:hidden}
-.card>summary{cursor:pointer;padding:14px 16px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
-.card>summary::-webkit-details-marker{display:none}
-.card>summary::before{content:"›";color:var(--text-soft);transition:transform .15s}
-.card[open]>summary::before{transform:rotate(90deg)}
-.card-body{padding:0 16px 16px}
-h2.sec{margin:26px 4px 10px;font-size:14px;font-weight:700;color:var(--text-soft);letter-spacing:.01em}
-.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--text-soft);border:1px solid var(--hairline)}
-.pill.on{color:var(--ok);border-color:currentColor;background:transparent}
-.pill.off{color:var(--danger);border-color:currentColor;background:transparent}
-.grid{display:grid;gap:10px;grid-template-columns:1fr}
-@media (min-width:600px){ .grid{grid-template-columns:1fr 1fr} .grid .wide{grid-column:1 / -1} }
-.f{display:block}
-.f>span{display:block;font-size:12px;color:var(--text-soft);margin:0 2px 4px}
-input[type=text],input[type=number],input[type=password],textarea,select{
-  width:100%;font:inherit;font-size:15px;color:var(--text);background:var(--bg);
-  border:1px solid var(--hairline);border-radius:10px;padding:10px 12px;min-height:44px}
-textarea{min-height:72px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline-offset:-1px}
-.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px}
-.chk input{width:22px;height:22px;accent-color:var(--primary)}
-.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;
-  border:1px solid var(--hairline);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;
-  align-items:center;justify-content:center;gap:6px;text-decoration:none}
+h1,h2,h3,p{margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ═══ الهيكل ═══ */
+.app{display:flex;min-height:100dvh}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding-bottom:calc(var(--tab-h) + env(safe-area-inset-bottom))}
+.side{display:none}
+
+/* ═══ الشريط العلوي ═══ */
+.topbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--hairline);
+  padding:10px 14px;display:flex;align-items:center;gap:10px;min-height:58px}
+.topbar .back{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--hairline);
+  background:var(--surface);color:var(--text);display:flex;align-items:center;justify-content:center;text-decoration:none}
+.topbar .back[hidden],.dot[hidden]{display:none}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button{-webkit-appearance:none;height:0}
+.topbar .titles{flex:1;min-width:0}
+.topbar h1{font-size:17px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .sub{font-size:12px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--warn);
+  background:var(--tint);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.dot::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.dot[hidden]{display:none}
+
+/* ═══ المحتوى ═══ */
+.screen{flex:1;width:100%;max-width:760px;margin:0 auto;padding:16px 14px 28px}
+.page-head{margin:2px 2px 14px}
+.page-head h2{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.page-head p{font-size:13px;color:var(--text-soft);margin-top:2px}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r-lg);
+  margin:0 0 14px;box-shadow:var(--sh-1);overflow:hidden}
+.card-head{padding:14px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between;
+  border-bottom:1px solid var(--hairline)}
+.card-head h3{font-size:14px;font-weight:700}
+.card-head .note{font-size:12px;color:var(--text-soft);font-weight:400}
+.card-body{padding:14px 16px}
+.card-body>:first-child{margin-top:0}
+.card-body>:last-child{margin-bottom:0}
+
+/* ═══ الحقول ═══ */
+.fields{display:grid;gap:12px}
+@media (min-width:560px){ .fields{grid-template-columns:1fr 1fr} .fields .wide{grid-column:1/-1} }
+.f{display:block;min-width:0}
+.f>span{display:block;font-size:12px;font-weight:600;color:var(--text-soft);margin:0 2px 5px}
+.f .help{display:block;font-size:11.5px;color:var(--text-soft);margin:5px 2px 0;font-weight:400}
+input[type=text],input[type=number],input[type=password],input[type=time],input[type=url],input[type=search],textarea,select{
+  width:100%;font:inherit;font-size:15px;color:var(--text);background:var(--surface-2);
+  border:1px solid var(--hairline);border-radius:var(--r-sm);padding:11px 12px;min-height:46px;
+  transition:border-color .12s, box-shadow .12s}
+textarea{min-height:76px;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:var(--text-soft);opacity:.75}
+input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 18%,transparent)}
+.ltr{direction:ltr;text-align:right}
+.ltr[type=url],.ltr.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all}
+
+/* ═══ المفاتيح ═══ */
+.switch{display:flex;align-items:center;gap:12px;justify-content:space-between;min-height:56px;
+  padding:6px 0;cursor:pointer}
+.switch+.switch{border-top:1px solid var(--hairline)}
+.switch .txt b{display:block;font-size:14.5px;font-weight:600}
+.switch .txt small{display:block;font-size:12px;color:var(--text-soft)}
+.switch input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:29px;border-radius:999px;
+  background:var(--hairline);position:relative;cursor:pointer;transition:background .18s;margin:0}
+.switch input::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:23px;height:23px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+.switch input:checked{background:var(--ok)}
+.switch input:checked::after{transform:translateX(-19px)}
+
+/* ═══ الأزرار ═══ */
+.btn{font:inherit;font-size:14.5px;font-weight:600;min-height:46px;padding:0 16px;border-radius:var(--r-sm);
+  border:1px solid var(--hairline);background:var(--surface);color:var(--text);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+  transition:background .12s,transform .06s}
+.btn:active{transform:scale(.985)}
+.btn svg{width:18px;height:18px;flex:none}
 .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.soft{background:var(--tint);border-color:transparent}
 .btn.ghost{background:transparent}
-.btn.full{width:100%;margin-top:8px}
-.btn:disabled{opacity:.55;cursor:default}
-.link{background:none;border:0;font:inherit;font-size:13px;color:var(--primary);cursor:pointer;padding:8px;min-height:44px}
-.link.danger{color:var(--danger)}
-.item{border:1px solid var(--hairline);border-radius:var(--radius);padding:12px;margin:0 0 10px;background:var(--bg)}
-.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-.item-head b{font-size:14px}
-.item-head code{font-size:11px;color:var(--text-soft)}
-details.more{margin-top:8px;border-top:1px dashed var(--hairline);padding-top:8px}
-details.more>summary{cursor:pointer;font-size:13px;color:var(--text-soft);min-height:44px;display:flex;align-items:center}
-.cat{border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:14px;margin:0 0 14px;background:var(--surface)}
-.cat-head{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
-.cat-head .f{flex:1;min-width:180px}
-.savebar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--hairline);
-  padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
-.savebar .wrap{max-width:880px;width:100%;display:flex;gap:10px;align-items:center}
-.savebar .btn.primary{flex:1}
-.toast{position:fixed;bottom:96px;inset-inline:16px;z-index:40;background:var(--text);color:var(--bg);
-  padding:12px 16px;border-radius:var(--radius);font-size:14px;opacity:0;transform:translateY(8px);
-  transition:opacity .2s,transform .2s;pointer-events:none;max-width:560px;margin:0 auto}
-.toast.show{opacity:1;transform:none}
-.banner{margin:0 0 14px;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--hairline);
-  background:var(--tint);font-size:13px;color:var(--text)}
-.banner.err{border-color:var(--danger);color:var(--danger);background:transparent}
-.banner.ok{border-color:var(--ok);color:var(--ok);background:transparent}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,transparent);background:transparent}
+.btn.full{width:100%}
+.btn.sm{min-height:38px;font-size:13px;padding:0 12px;border-radius:9px}
+.btn:disabled{opacity:.5;cursor:default;transform:none}
+.row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+
+/* ═══ القوائم ═══ */
+.rows{display:block}
+.row{display:flex;align-items:center;gap:12px;padding:13px 16px;text-decoration:none;color:inherit;
+  border-top:1px solid var(--hairline);min-height:60px}
+.row:first-child{border-top:0}
+a.row:hover{background:var(--surface-2)}
+.row .ic{width:36px;height:36px;flex:none;border-radius:10px;background:var(--tint);color:var(--primary);
+  display:flex;align-items:center;justify-content:center}
+.row .ic svg{width:19px;height:19px}
+.row .grow{flex:1;min-width:0}
+.row .grow b{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .grow small{display:block;font-size:12px;color:var(--text-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .end{display:flex;align-items:center;gap:8px;flex:none;color:var(--text-soft)}
+.row .end svg{width:18px;height:18px}
+.row .price{font-size:14px;font-weight:700;color:var(--text)}
+.thumb{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--tint);flex:none}
+.badge{font-size:11px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--tint);color:var(--text-soft)}
+.badge.off{color:var(--danger)}
+.badge.on{color:var(--ok)}
+
+/* ═══ الشبكات ═══ */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+@media (min-width:560px){ .tiles{grid-template-columns:repeat(3,1fr)} }
+.tile{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--r);padding:14px;
+  text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px;min-height:96px;
+  box-shadow:var(--sh-1);transition:transform .08s,border-color .12s}
+.tile:hover{border-color:var(--primary)}
+.tile:active{transform:scale(.985)}
+.tile svg{width:22px;height:22px;color:var(--primary)}
+.tile b{font-size:14px;font-weight:600}
+.tile small{font-size:11.5px;color:var(--text-soft);line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--hairline)}
+@media (min-width:560px){ .stats{grid-template-columns:repeat(4,1fr)} }
+.stat{background:var(--surface);padding:14px 16px}
+.stat b{display:block;font-size:22px;font-weight:700;line-height:1.2}
+.stat small{font-size:12px;color:var(--text-soft)}
+
+/* ═══ فرعي ═══ */
+.seg{display:flex;gap:4px;padding:4px;background:var(--tint);border-radius:12px;margin:0 0 14px}
+.seg a{flex:1;text-align:center;padding:9px 8px;border-radius:9px;font-size:13.5px;font-weight:600;
+  color:var(--text-soft);text-decoration:none;min-height:40px;display:flex;align-items:center;justify-content:center}
+.seg a[aria-current="true"]{background:var(--surface);color:var(--text);box-shadow:var(--sh-1)}
+.search{position:relative;margin:0 0 12px}
+.search svg{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;
+  color:var(--text-soft);pointer-events:none}
+.search input{padding-inline-start:38px}
+.banner{margin:0 0 14px;padding:12px 14px;border-radius:var(--r);border:1px solid var(--hairline);
+  background:var(--tint);font-size:13.5px;display:flex;flex-direction:column;gap:10px}
+.banner[hidden]{display:none}
+.banner.err{border-color:var(--danger);color:var(--danger);background:color-mix(in srgb,var(--danger) 7%,transparent)}
+.banner.ok{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,transparent)}
+.banner .acts{display:flex;gap:8px;flex-wrap:wrap}
 .hint{font-size:12px;color:var(--text-soft);margin:8px 2px 0}
-ol.steps{margin:8px 0 12px;padding-inline-start:20px;font-size:13px;color:var(--text-soft)}
-ol.steps li{margin:0 0 6px}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+.hint a{font-weight:600}
+.steps{margin:8px 0 4px;padding-inline-start:20px;font-size:12.5px;color:var(--text-soft)}
+.steps li{margin:0 0 7px}
+.empty{text-align:center;padding:26px 18px;color:var(--text-soft);font-size:13.5px}
+.empty svg{width:26px;height:26px;color:var(--hairline);margin-bottom:6px}
+.mini{font-size:11.5px;color:var(--text-soft);margin-top:8px;padding-top:10px;border-top:1px dashed var(--hairline)}
+.item-box{border:1px solid var(--hairline);border-radius:var(--r);padding:12px;margin:0 0 12px;background:var(--surface-2)}
+.item-box .ib-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.item-box .ib-head b{font-size:13.5px}
+.pair-row{display:grid;grid-template-columns:1fr 96px 40px;gap:8px;align-items:center;margin:0 0 8px}
+.pair-row input{min-height:42px}
+.iconbtn{width:40px;height:42px;border-radius:var(--r-sm);border:1px solid var(--hairline);background:var(--surface);
+  color:var(--danger);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.iconbtn svg{width:17px;height:17px}
+.skeleton{height:110px;border-radius:var(--r-lg);background:linear-gradient(90deg,var(--tint),var(--surface),var(--tint));
+  background-size:200% 100%;animation:sk 1.2s infinite;margin:0 0 14px}
+@keyframes sk{0%{background-position:0 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ═══ شريط التبويبات (جوال) ═══ */
+.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:var(--surface);
+  border-top:1px solid var(--hairline);display:grid;grid-template-columns:repeat(5,1fr);
+  padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 18px rgba(29,26,23,.06)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:var(--tab-h);font-size:10.5px;font-weight:600;color:var(--text-soft);text-decoration:none}
+.tabbar a svg{width:22px;height:22px}
+.tabbar a[aria-current="page"]{color:var(--primary)}
+.tabbar a[aria-current="page"] svg{stroke-width:2.4}
+
+/* ═══ التوست ═══ */
+.toast{position:fixed;inset-inline:14px;bottom:calc(var(--tab-h) + 18px + env(safe-area-inset-bottom));
+  z-index:50;background:var(--text);color:var(--bg);padding:12px 16px;border-radius:var(--r);
+  font-size:14px;opacity:0;transform:translateY(10px);transition:opacity .2s,transform .2s;
+  pointer-events:none;max-width:420px;margin:0 auto;text-align:center}
+.toast.show{opacity:1;transform:none}
+
+/* ═══ سطح المكتب ═══ */
+@media (min-width:900px){
+  body{--tab-h:0px}
+  .main{padding-bottom:0}
+  .side{display:flex;flex-direction:column;width:272px;flex:none;background:var(--surface);
+    border-inline-start:1px solid var(--hairline);position:sticky;top:0;height:100dvh;padding:18px 14px}
+  .side .brand{display:flex;align-items:center;gap:10px;padding:0 6px 16px;border-bottom:1px solid var(--hairline)}
+  .side .brand .mark{width:38px;height:38px;border-radius:11px;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;flex:none}
+  .side .brand b{display:block;font-size:14.5px}
+  .side .brand small{display:block;font-size:11.5px;color:var(--text-soft)}
+  .side nav{margin-top:14px;display:flex;flex-direction:column;gap:3px}
+  .side nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;
+    text-decoration:none;color:var(--text);font-size:14px;font-weight:500;min-height:44px}
+  .side nav a svg{width:19px;height:19px;color:var(--text-soft)}
+  .side nav a:hover{background:var(--surface-2)}
+  .side nav a[aria-current="page"]{background:var(--tint);font-weight:700}
+  .side nav a[aria-current="page"] svg{color:var(--primary)}
+  .side .foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding-top:14px;
+    border-top:1px solid var(--hairline)}
+  .side .foot .conn{font-size:11.5px;color:var(--text-soft);display:flex;align-items:center;gap:6px}
+  .tabbar{display:none}
+  .toast{inset-inline:0;left:50%;transform:translateX(50%) translateY(10px);bottom:24px}
+  .toast.show{transform:translateX(50%)}
+  .topbar{padding:12px 24px}
+  .topbar [data-act="save"]{display:none}
+  .screen{padding:22px 24px 40px}
+  .topbar .back{display:none}
+}
 </style>
 </head>
 <body>
-<header class="bar">
-  <div class="bar-in">
-    <div>
-      <h1>إدارة المحتوى</h1>
-      <p>المنيو والعنوان والأرقام والتوصيل</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.6 12 3.2l9 7.4"/><path d="M5.4 9.6V20.4h13.2V9.6"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 9 5.2 3.6h13.6L20.4 9"/><path d="M4.6 9v11.4h14.8V9"/><path d="M9.4 20.4v-5.6h5.2v5.6"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 6.5h12M8.5 12h12M8.5 17.5h12"/><circle cx="4" cy="6.5" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="17.5" r="1.2"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.6v2.6a1.8 1.8 0 0 1-2 1.8 17.8 17.8 0 0 1-7.8-2.8 17.6 17.6 0 0 1-5.4-5.4A17.8 17.8 0 0 1 3 5a1.8 1.8 0 0 1 1.8-2h2.6a1.8 1.8 0 0 1 1.8 1.6c.1.9.3 1.7.6 2.5a1.8 1.8 0 0 1-.4 1.9L8.2 10.2a14.4 14.4 0 0 0 5.6 5.6l1.2-1.2a1.8 1.8 0 0 1 1.9-.4c.8.3 1.6.5 2.5.6A1.8 1.8 0 0 1 21 16.6z"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h12v11h-12z"/><path d="M14.5 9.5h4l3 3v4h-7"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17.5" cy="18.5" r="1.8"/></symbol>
+<symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.1 14.4a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H2.8a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V2.8a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4.6h5V7M6.5 7l.8 12.4h9.4L17.5 7"/><path d="M10.5 10.5v6M13.5 10.5v6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h11L19.5 8.5v11h-15z"/><path d="M8 4.5v5h6.5v-5M8 19.5v-5.5h8v5.5"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.5h5.5V10"/><path d="M19.5 4.5 11 13"/><path d="M18 14v5.5H4.5V6H10"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5h7l8 8-6.5 6.5-8.5-8.5z"/><circle cx="8.5" cy="8.5" r="1.2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 6.5"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6"/></symbol>
+</defs></svg>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="mark" id="brandMark">م</div>
+      <div><b id="brandName">مطعمي</b><small>لوحة إدارة المحتوى</small></div>
     </div>
-    <a class="btn ghost" href="restaurant-display-and-ordering.html" target="_blank" rel="noopener">عرض الصفحة</a>
-  </div>
-</header>
-<main>
-  <div id="banner" class="banner" hidden></div>
+    <nav id="sideNav" aria-label="أقسام اللوحة"></nav>
+    <div class="foot">
+      <div class="conn"><span class="dot" id="sideDot" hidden>غير محفوظ</span></div>
+      <button class="btn primary full js-save" data-act="save" type="button">
+        <svg aria-hidden="true"><use href="#i-save"/></svg> حفظ ونشر
+      </button>
+      <div class="conn" id="sideState">…</div>
+    </div>
+  </aside>
 
-  <details class="card" id="setup">
-    <summary>الاتصال بحساب GitHub <span id="setupState" class="pill">غير مضبوط</span></summary>
-    <div class="card-body">
-      <p class="hint">الحفظ يكتب في <span class="mono">content.json</span> داخل مستودع الموقع. مرة واحدة فقط، ثم يُحفظ الرمز في هذا المتصفح.</p>
-      <ol class="steps">
-        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
-        <li>الاسم: <b>restaurant-admin</b>، والمدة: سنة.</li>
-        <li>Repository access: <b>Only select repositories</b> ثم اختر <b>restaurant-menu-designs</b>.</li>
-        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. لا شيء غيرها.</li>
-        <li>Generate token، انسخ الرمز (يبدأ بـ <span class="mono">github_pat_</span>) والصقه هنا.</li>
-      </ol>
-      <label class="f"><span>رمز GitHub</span>
-        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
-      </label>
-      <div class="grid" style="margin-top:10px">
-        <label class="f"><span>المستودع (owner/repo)</span><input id="repo" type="text" spellcheck="false"></label>
-        <label class="f"><span>الفرع</span><input id="branch" type="text" spellcheck="false"></label>
+  <div class="main">
+    <header class="topbar">
+      <a class="back" id="topBack" href="#/" hidden aria-label="رجوع"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg></a>
+      <div class="titles">
+        <h1 id="topTitle">لوحة المحتوى</h1>
+        <div class="sub" id="topSub">جارٍ التحميل…</div>
       </div>
-      <button class="btn primary full" id="connectBtn" type="button">تحقق واحفظ الرمز</button>
-      <button class="btn ghost full" id="forgetBtn" type="button">احذف الرمز من هذا المتصفح</button>
-      <p class="hint">الرمز لا يخرج من هذا الجهاز إلا إلى api.github.com. لو ضاع الجهاز، احذف الرمز من إعدادات GitHub وأنشئ غيره.</p>
-    </div>
-  </details>
+      <span class="dot" id="topDot" hidden>غير محفوظ</span>
+      <button class="btn primary sm" data-act="save" type="button" aria-label="حفظ ونشر">
+        <svg aria-hidden="true"><use href="#i-save"/></svg> <span class="save-label">حفظ</span>
+      </button>
+    </header>
+    <main class="screen" id="screen" tabindex="-1"></main>
+  </div>
+</div>
 
-  <div id="form"></div>
+<nav class="tabbar" aria-label="التنقل">
+  <a href="#/" data-tab=""><svg aria-hidden="true"><use href="#i-home"/></svg><span>الرئيسية</span></a>
+  <a href="#/menu" data-tab="menu"><svg aria-hidden="true"><use href="#i-list"/></svg><span>المنيو</span></a>
+  <a href="#/contact" data-tab="contact"><svg aria-hidden="true"><use href="#i-phone"/></svg><span>التواصل</span></a>
+  <a href="#/delivery" data-tab="delivery"><svg aria-hidden="true"><use href="#i-truck"/></svg><span>التوصيل</span></a>
+  <a href="#/settings" data-tab="settings"><svg aria-hidden="true"><use href="#i-cog"/></svg><span>الإعدادات</span></a>
+</nav>
 
-  <div class="card"><div class="card-body">
-    <button class="btn ghost full" id="copyBtn" type="button">انسخ JSON (بديل بلا رمز)</button>
-    <a class="btn ghost full" id="editOnGithub" href="#" target="_blank" rel="noopener">افتح content.json على GitHub</a>
-    <p class="hint">البديل اليدوي: انسخ JSON، افتح الملف على GitHub، الصق، ثم Commit changes.</p>
-  </div></div>
-</main>
-
-<div class="savebar"><div class="wrap">
-  <button class="btn ghost" id="reloadBtn" type="button">تحديث</button>
-  <button class="btn primary" id="saveBtn" type="button">حفظ ونشر</button>
-</div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-/* ═══ الإعداد والحالة ═══ */
+/* ═══════════ 1. الأساسيات ═══════════ */
 const CFG_KEY = "rmd_cfg_v1";
+const DRAFT_KEY = "rmd_draft_v1";
 const CFG_DEFAULT = { owner: "mohamed-ali-adel", repo: "restaurant-menu-designs", branch: "main", path: "content.json", token: "" };
-const $ = (s, r = document) => r.querySelector(s);
-const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const PAGES = { display: "restaurant-display-only.html", ordering: "restaurant-display-and-ordering.html" };
+const TABS = ["", "menu", "contact", "delivery", "settings"];
+const NAV = [
+  { id: "", label: "الرئيسية", icon: "home" },
+  { id: "restaurant", label: "المطعم", icon: "store" },
+  { id: "menu", label: "المنيو", icon: "list" },
+  { id: "contact", label: "الموقع والتواصل", icon: "phone" },
+  { id: "delivery", label: "التوصيل", icon: "truck" },
+  { id: "settings", label: "الإعدادات", icon: "cog" }
+];
 
-let cfg = readCfg();
-let doc = null;
-let sha = null;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (n, cls) => `<svg aria-hidden="true"${cls ? ` class="${cls}"` : ""}><use href="#i-${n}"/></svg>`;
+const arr = (v) => (Array.isArray(v) ? v : []);
+
+const state = {
+  cfg: readCfg(),
+  doc: null,
+  sha: null,
+  loading: true,
+  dirty: false,
+  commit: null,
+  draft: null,
+  ctx: {}
+};
 
 function readCfg() {
   try { return Object.assign({}, CFG_DEFAULT, JSON.parse(localStorage.getItem(CFG_KEY) || "{}")); }
   catch (e) { return Object.assign({}, CFG_DEFAULT); }
 }
-function writeCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+function writeCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(state.cfg)); } catch (e) {} }
 
 function toast(msg) {
-  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
-}
-function banner(msg, kind) {
-  const b = $("#banner");
-  if (!msg) { b.hidden = true; b.innerHTML = ""; return; }
-  b.hidden = false; b.className = "banner " + (kind || "");
-  b.innerHTML = msg;
-}
-function setSetupState(txt, kind) {
-  const p = $("#setupState"); p.textContent = txt; p.className = "pill " + (kind || "");
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 3000);
 }
 
-/* ═══ مسارات الحقول ═══ */
+function setBanner(html, kind) {
+  const slot = $("#bannerSlot");
+  if (!slot) return;
+  if (!html) { slot.innerHTML = ""; return; }
+  slot.innerHTML = `<div class="banner ${kind || ""}" role="status">${html}</div>`;
+}
+
+/* مسارات الحقول داخل content.json */
 function setPath(obj, path, val) {
   const parts = path.split(".");
   let o = obj;
   for (let i = 0; i < parts.length - 1; i++) {
-    if (o[parts[i]] === undefined || o[parts[i]] === null || typeof o[parts[i]] !== "object") o[parts[i]] = {};
-    o = o[parts[i]];
+    const k = parts[i];
+    if (o[k] === undefined || o[k] === null || typeof o[k] !== "object") o[k] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    o = o[k];
   }
   o[parts[parts.length - 1]] = val;
 }
 function getPath(obj, path) {
   return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
 }
-function textToPairs(s) {
-  return String(s || "").split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
-    const m = line.split("=");
-    const name = (m[0] || "").trim();
-    const price = Number(String(m[1] || "0").replace(/[^\d.-]/g, "")) || 0;
-    return { name, price };
-  }).filter((x) => x.name);
+function fmtPrice(n) {
+  const c = (state.doc && state.doc.currency) || {};
+  const d = Number(c.decimals);
+  const num = Number(n || 0);
+  const txt = Number.isFinite(d) ? num.toFixed(Math.max(0, Math.min(3, d))) : String(num);
+  return c.position === "before" ? `${c.symbol || ""}${txt}` : `${txt} ${c.symbol || ""}`.trim();
 }
-function pairsToText(arr) {
-  return (Array.isArray(arr) ? arr : []).map((x) => `${x.name} = ${x.price}`).join("\n");
-}
+const menuIndex = (id) => arr(state.doc && state.doc.menu).findIndex((x) => x.id === id);
+const catOf = (id) => arr(state.doc && state.doc.categories).find((c) => c.id === id);
 
-/* ═══ أدوات بناء الحقول ═══ */
-function inp(p, v, o) {
-  o = o || {};
-  const t = o.type || "text";
-  return `<label class="f${o.wide ? " wide" : ""}"><span>${esc(o.label || "")}</span>
-    <input data-p="${p}" data-t="${t}" type="${t === "number" ? "number" : "text"}" value="${esc(v ?? "")}"
-      ${t === "number" ? 'step="any" inputmode="decimal"' : ""}${o.dir ? ` dir="${o.dir}"` : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}></label>`;
-}
-function area(p, v, o) {
+/* ═══════════ 2. قطع الواجهة ═══════════ */
+function fText(p, v, o) {
   o = o || {};
   return `<label class="f${o.wide ? " wide" : ""}"><span>${esc(o.label || "")}</span>
-    <textarea data-p="${p}" data-t="${o.type || "text"}"${o.dir ? ` dir="${o.dir}"` : ""} rows="2">${esc(v ?? "")}</textarea></label>`;
+    <input data-p="${p}" data-t="${o.t || "text"}" type="${o.type || "text"}" value="${esc(v ?? "")}"
+      ${o.type === "number" ? 'step="any" inputmode="decimal"' : ""}
+      ${o.dir ? `dir="${o.dir}" class="${o.dir === "ltr" ? "ltr" : ""}"` : ""}
+      ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}${o.mono ? ' style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px"' : ""}
+      ${o.maxlength ? `maxlength="${o.maxlength}"` : ""}${o.autocap ? "" : ' autocapitalize="off" autocomplete="off"'}>
+    ${o.help ? `<span class="help">${o.help}</span>` : ""}</label>`;
 }
-function chk(p, v, label) {
-  return `<label class="chk"><input type="checkbox" data-p="${p}" data-t="bool" ${v ? "checked" : ""}><span>${esc(label)}</span></label>`;
+function fNum(p, v, o) {
+  return fText(p, v, Object.assign({ type: "number", t: "number", inputmode: "decimal" }, o || {}));
 }
-function sel(p, v, opts, label) {
-  return `<label class="f"><span>${esc(label)}</span><select data-p="${p}" data-t="text">${opts.map((o) =>
-    `<option value="${esc(o[0])}" ${String(v) === String(o[0]) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+function fArea(p, v, o) {
+  o = o || {};
+  return `<label class="f${o.wide ? " wide" : ""}"><span>${esc(o.label || "")}</span>
+    <textarea data-p="${p}" data-t="${o.t || "text"}" rows="${o.rows || 2}"
+      ${o.dir ? `dir="${o.dir}"` : ""} ${o.ph ? `placeholder="${esc(o.ph)}"` : ""}>${esc(v ?? "")}</textarea>
+    ${o.help ? `<span class="help">${o.help}</span>` : ""}</label>`;
+}
+function fTime(p, v, label) {
+  return `<label class="f"><span>${esc(label)}</span>
+    <input data-p="${p}" data-t="text" type="time" value="${esc(v ?? "")}" dir="ltr" class="ltr"></label>`;
+}
+function fSelect(p, v, opts, label, help) {
+  return `<label class="f"><span>${esc(label)}</span><select data-p="${p}" data-t="text">
+    ${opts.map((o) => `<option value="${esc(o[0])}"${String(v ?? "") === String(o[0]) ? " selected" : ""}>${esc(o[1])}</option>`).join("")}
+    </select>${help ? `<span class="help">${help}</span>` : ""}</label>`;
+}
+function fSwitch(p, v, title, sub) {
+  return `<label class="switch"><span class="txt"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+    <input type="checkbox" data-p="${p}" data-t="bool"${v ? " checked" : ""} role="switch"></label>`;
+}
+function rowLink(href, ic, title, sub, end) {
+  return `<a class="row" href="${href}"><span class="ic">${icon(ic)}</span>
+    <span class="grow"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+    <span class="end">${end || ""}${icon("chev")}</span></a>`;
+}
+function emptyState(text, actHtml) {
+  return `<div class="empty">${icon("doc")}<div>${esc(text)}</div>${actHtml || ""}</div>`;
+}
+function card(title, bodyHtml, headExtra) {
+  return `<section class="card">${title ? `<div class="card-head"><h3>${esc(title)}</h3>${headExtra || ""}</div>` : ""}
+    <div class="card-body">${bodyHtml}</div></section>`;
 }
 
-/* ═══ الرسم ═══ */
-function render() {
-  const form = $("#form");
-  if (!doc) { form.innerHTML = `<div class="card"><div class="card-body">جارٍ التحميل…</div></div>`; return; }
-  const out = [];
+/* ═══════════ 3. التنقل والواجهة العامة ═══════════ */
+function routeParts() {
+  return location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+}
+function go(hash) { location.hash = hash; }
 
-  out.push(`<h2 class="sec">المطعم</h2><div class="card"><div class="card-body"><div class="grid">
-    ${inp("name", doc.name, { label: "اسم المطعم", wide: true })}
-    ${area("tagline", doc.tagline, { label: "سطر الوصف", wide: true })}
-    ${inp("logoImage", doc.logoImage, { label: "مسار الشعار (فارغ = أول حرف من الاسم)", wide: true, dir: "ltr" })}
-  </div></div></div>`);
-
-  out.push(`<h2 class="sec">العنوان والموقع</h2><div class="card"><div class="card-body"><div class="grid">
-    ${area("address", doc.address, { label: "العنوان كما يظهر للزبون", wide: true })}
-    ${inp("mapsUrl", doc.mapsUrl, { label: "رابط الخريطة (Google Maps)", wide: true, dir: "ltr", ph: "https://maps.app.goo.gl/..." })}
-  </div><p class="hint">الخريطة في الصفحة رسم ثابت؛ الرابط يظهر كزر «افتح في الخرائط».</p></div></div>`);
-
-  out.push(`<h2 class="sec">الأرقام والتواصل</h2><div class="card"><div class="card-body"><div class="grid">
-    ${inp("phoneDisplay", doc.phoneDisplay, { label: "رقم الهاتف كما يظهر", dir: "ltr" })}
-    ${inp("phoneLink", doc.phoneLink, { label: "نفس الرقم للاتصال (+ وأرقام فقط)", dir: "ltr" })}
-    ${inp("whatsapp", doc.whatsapp, { label: "واتساب (دولي بلا + ولا مسافات)", dir: "ltr" })}
-    ${inp("instagram", doc.instagram, { label: "إنستغرام (اختياري)", dir: "ltr" })}
-    ${inp("facebook", doc.facebook, { label: "فيسبوك (اختياري)", dir: "ltr" })}
-  </div></div></div>`);
-
-  const cur = doc.currency || {};
-  out.push(`<h2 class="sec">العملة</h2><div class="card"><div class="card-body"><div class="grid">
-    ${inp("currency.symbol", cur.symbol, { label: "رمز العملة" })}
-    ${sel("currency.position", cur.position, [["after", "بعد الرقم"], ["before", "قبل الرقم"]], "موضع الرمز")}
-    ${inp("currency.decimals", cur.decimals, { label: "عدد الخانات العشرية", type: "number" })}
-    ${sel("currency.digits", cur.digits, [["latin", "أرقام لاتينية 1234"], ["arabic", "أرقام عربية ١٢٣٤"]], "شكل الأرقام")}
-  </div></div></div>`);
-
-  const ord = doc.ordering || {};
-  const zones = (Array.isArray(ord.zones) ? ord.zones : []).map((z, i) => `<div class="item">
-      <div class="item-head"><b>${esc(z.name || "منطقة")}</b>
-        <button class="link danger" data-act="delZone" data-i="${i}" type="button">حذف</button></div>
-      <div class="grid">
-        ${inp(`ordering.zones.${i}.name`, z.name, { label: "اسم المنطقة" })}
-        ${inp(`ordering.zones.${i}.fee`, z.fee, { label: "تكلفة التوصيل", type: "number" })}
-        ${inp(`ordering.zones.${i}.eta`, z.eta, { label: "وقت الوصول", wide: true })}
-      </div></div>`).join("");
-  out.push(`<h2 class="sec">الطلبات والتوصيل</h2><div class="card"><div class="card-body">
-    ${chk("orderingEnabled", doc.orderingEnabled !== false, "الطلبات مشغّلة على صفحة العرض والطلب")}
-    ${chk("ordering.delivery", ord.delivery !== false, "توصيل")}
-    ${chk("ordering.pickup", ord.pickup !== false, "استلام من المطعم")}
-    <div class="grid" style="margin-top:8px">${inp("ordering.minOrder", ord.minOrder, { label: "الحد الأدنى للطلب", type: "number" })}</div>
-    <p class="hint" style="margin-top:12px">تكلفة التوصيل لكل منطقة:</p>
-    ${zones}
-    <button class="btn ghost full" data-act="addZone" type="button">أضف منطقة توصيل</button>
-  </div></div>`);
-
-  out.push(`<h2 class="sec">المنيو</h2>`);
-  (doc.categories || []).forEach((c, ci) => {
-    const items = (doc.menu || []).map((it, i) => ({ it, i })).filter((x) => x.it.cat === c.id);
-    out.push(`<div class="cat">
-      <div class="cat-head">
-        ${inp(`categories.${ci}.name`, c.name, { label: "اسم التصنيف" })}
-        <button class="link danger" data-act="delCat" data-i="${ci}" type="button">حذف التصنيف</button>
-      </div>
-      ${items.map((x) => itemCard(x.it, x.i)).join("") || `<p class="hint">لا أصناف في هذا التصنيف بعد.</p>`}
-      <button class="btn ghost full" data-act="addItem" data-cat="${esc(c.id)}" type="button">أضف صنفاً في ${esc(c.name)}</button>
-    </div>`);
+function updateNav(active) {
+  $$("#sideNav a, .tabbar a").forEach((a) => {
+    const id = a.dataset.nav;
+    if (id === undefined) return;
+    if (id === active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   });
-  out.push(`<button class="btn ghost full" data-act="addCat" type="button">أضف تصنيفاً</button>`);
-
-  const offers = (doc.offers || []).map((o, i) => `<div class="item">
-      <div class="item-head"><b>${esc(o.title || "عرض")}</b>
-        <button class="link danger" data-act="delOffer" data-i="${i}" type="button">حذف</button></div>
-      <div class="grid">
-        ${inp(`offers.${i}.title`, o.title, { label: "اسم العرض" })}
-        ${inp(`offers.${i}.price`, o.price, { label: "السعر", type: "number" })}
-        ${area(`offers.${i}.desc`, o.desc, { label: "الوصف", wide: true })}
-        ${inp(`offers.${i}.tag`, o.tag, { label: "الشارة (اختياري)" })}
-      </div></div>`).join("");
-  out.push(`<h2 class="sec">العروض</h2><div class="card"><div class="card-body">${offers ||
-    `<p class="hint">لا عروض.</p>`}<button class="btn ghost full" data-act="addOffer" type="button">أضف عرضاً</button></div></div>`);
-
-  form.innerHTML = out.join("");
+  $$(".tabbar a").forEach((a) => {
+    if (a.dataset.tab === active) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  });
+}
+function paintSideNav() {
+  $("#sideNav").innerHTML = NAV.map((n) =>
+    `<a href="#/${n.id}" data-nav="${n.id}">${icon(n.icon)}<span>${esc(n.label)}</span></a>`).join("");
+}
+function setDirty(v) {
+  state.dirty = !!v;
+  const show = state.dirty;
+  ["#topDot", "#sideDot"].forEach((s) => { const el = $(s); if (el) el.hidden = !show; });
+  if (show) scheduleDraft();
+}
+function updateChrome(title, sub, backHash, tabId) {
+  $("#topTitle").textContent = title;
+  $("#topSub").textContent = sub || "";
+  const back = $("#topBack");
+  if (backHash) { back.href = backHash; back.hidden = false; } else back.hidden = true;
+  document.title = title + " — إدارة المطعم";
+  updateNav(tabId === undefined ? (routeParts()[0] || "") : tabId);
+  const brand = state.doc && state.doc.name ? state.doc.name : "مطعمي";
+  $("#brandName").textContent = brand;
+  $("#brandMark").textContent = brand.trim().charAt(0) || "م";
+  const connected = !!state.cfg.token;
+  $("#sideState").textContent = connected ? "متصل بـ GitHub" : "لم يُضبط رمز GitHub";
 }
 
-function itemCard(it, i) {
-  const img = doc.images && doc.images.dishes ? (doc.images.dishes[it.id] || "") : "";
-  return `<div class="item">
-    <div class="item-head"><b>${esc(it.name || "صنف")}</b><code>${esc(it.id)}</code>
-      <button class="link danger" data-act="delItem" data-i="${i}" type="button">حذف</button></div>
-    <div class="grid">
-      ${inp(`menu.${i}.name`, it.name, { label: "الاسم" })}
-      ${inp(`menu.${i}.price`, it.price, { label: "السعر", type: "number" })}
-      ${area(`menu.${i}.desc`, it.desc, { label: "الوصف", wide: true })}
-      ${inp(`menu.${i}.tags`, (Array.isArray(it.tags) ? it.tags : []).join("، "), { label: "الوسوم، مفصولة بفاصلة", wide: true, type: "csv" })}
-      ${inp(`images.dishes.${it.id}`, img, { label: "صورة الصنف (مسار داخل images/)", wide: true, dir: "ltr" })}
-      ${chk(`menu.${i}.available`, it.available !== false, "متوفر اليوم")}
+/* ═══════════ 4. الشاشات ═══════════ */
+function screenOverview() {
+  const d = state.doc;
+  const items = arr(d.menu).length;
+  const cats = arr(d.categories).length;
+  const offers = arr(d.offers).length;
+  const zones = arr(d.ordering && d.ordering.zones).length;
+  const orderingOn = d.orderingEnabled !== false;
+  const connected = !!state.cfg.token;
+
+  const status = `<div class="card-body">
+    <div class="switch"><span class="txt"><b>الحفظ على GitHub</b>
+      <small>${connected ? "الرمز محفوظ على هذا المتصفح. الحفظ يكتب content.json في المستودع." : "لم يُضبط رمز GitHub بعد. التعديلات تُحفظ على هذا الجهاز فقط حتى تضيف الرمز."}</small></span>
+      <span class="badge ${connected ? "on" : "off"}">${connected ? "متصل" : "غير متصل"}</span></div>
+    ${state.dirty ? `<div class="mini">لديك تعديلات غير محفوظة. اضغط «حفظ ونشر» لتظهر على الصفحتين.</div>` : ""}
+    ${state.commit ? `<div class="mini">آخر حفظ: <a href="${esc(state.commit)}" target="_blank" rel="noopener">افتح النسخة المحفوظة</a></div>` : ""}
+    <div class="row-actions">
+      <button class="btn primary" data-act="save" type="button">${icon("save")} حفظ ونشر</button>
+      <button class="btn ghost" data-act="reload" type="button">تحديث من GitHub</button>
+      ${connected ? "" : `<a class="btn soft" href="#/settings">${icon("cog")} اضبط الرمز</a>`}
     </div>
-    <details class="more"><summary>أحجام وإضافات</summary>
-      ${area(`menu.${i}.sizes`, pairsToText(it.sizes), { label: "الأحجام، سطر لكل حجم: الاسم = فرق السعر", wide: true, type: "pairs" })}
-      ${area(`menu.${i}.extras`, pairsToText(it.extras), { label: "الإضافات، سطر لكل إضافة: الاسم = السعر", wide: true, type: "pairs" })}
-    </details>
   </div>`;
+
+  const tiles = [
+    ["#/restaurant", "store", "المطعم", "الاسم والوصف والشعار"],
+    ["#/menu", "list", "المنيو", `${items} صنف في ${cats} تصنيف`],
+    ["#/contact", "phone", "الموقع والتواصل", "العنوان والأرقام والمواعيد"],
+    ["#/delivery", "truck", "التوصيل", `${zones} منطقة · حد أدنى ${fmtPrice(d.ordering && d.ordering.minOrder)}`],
+    ["#/menu/offers", "tag", "العروض", `${offers} عرض`],
+    ["#/settings", "cog", "الإعدادات", "العملة والرمز والنسخ"]
+  ].map(([href, ic, t, s]) => `<a class="tile" href="${href}">${icon(ic)}<b>${esc(t)}</b><small>${esc(s)}</small></a>`).join("");
+
+  const pages = `<div class="rows">
+    <a class="row" href="${PAGES.ordering}" target="_blank" rel="noopener"><span class="ic">${icon("ext")}</span>
+      <span class="grow"><b>صفحة العرض والطلب</b><small>فيها زر الطلب وسلة</small></span></a>
+    <a class="row" href="${PAGES.display}" target="_blank" rel="noopener"><span class="ic">${icon("ext")}</span>
+      <span class="grow"><b>صفحة العرض فقط</b><small>منيو بلا طلب</small></span></a>
+  </div>`;
+
+  return `<div class="page-head"><h2>أهلاً${d.name ? " في " + esc(d.name) : ""}</h2>
+      <p>${orderingOn ? "الطلبات مفتوحة الآن على صفحة العرض والطلب." : "الطلبات مغلقة الآن على صفحة العرض والطلب."}</p></div>
+    ${card("حالة الحفظ", status)}
+    <div class="tiles">${tiles}</div>
+    <section class="card"><div class="stats">
+      <div class="stat"><b>${items}</b><small>صنف</small></div>
+      <div class="stat"><b>${cats}</b><small>تصنيف</small></div>
+      <div class="stat"><b>${zones}</b><small>منطقة توصيل</small></div>
+      <div class="stat"><b>${offers}</b><small>عرض</small></div>
+    </div></section>
+    ${card("الصفحات المنشورة", pages)}`;
 }
 
-/* ═══ التعديل ═══ */
+function screenRestaurant() {
+  const d = state.doc;
+  const logo = String(d.logoImage || "").trim();
+  const body = `<div class="fields">
+    ${fText("name", d.name, { label: "اسم المطعم", wide: true, help: "يظهر في الترويسة والفوتر وعنوان الصفحة." })}
+    ${fArea("tagline", d.tagline, { label: "سطر الوصف", wide: true, rows: 2, help: "جملة قصيرة تحت الاسم في الغلاف." })}
+    ${fText("logoImage", d.logoImage, { label: "مسار الشعار", wide: true, dir: "ltr", ph: "images/logo.png", help: "اتركه فارغاً ليظهر أول حرف من الاسم." })}
+    ${fText("images.hero", d.images && d.images.hero, { label: "صورة الغلاف", dir: "ltr", ph: "images/hero.jpg", help: "مسار داخل المستودع." })}
+    ${fText("images.about", d.images && d.images.about, { label: "صورة «عن المطعم»", dir: "ltr", ph: "images/about.jpg" })}
+  </div>
+  ${logo ? `<div style="margin-top:14px"><img class="thumb" style="width:64px;height:64px" src="${esc(logo)}" alt="" onerror="this.style.display='none'"></div>` : ""}`;
+
+  const revs = arr(d.reviews);
+  const reviews = revs.length
+    ? revs.map((r, i) => `<div class="item-box"><div class="ib-head"><b>رأي ${i + 1}</b>
+        <button class="btn sm danger" data-act="delReview" data-i="${i}" type="button">حذف</button></div>
+        <div class="fields">
+          ${fArea(`reviews.${i}.text`, r.text, { label: "النص", wide: true, rows: 2 })}
+          ${fText(`reviews.${i}.name`, r.name, { label: "اسم صاحب الرأي" })}
+        </div></div>`).join("")
+    : emptyState("لا آراء معروضة. الصفحة تعرض آراء الزبائن عندما تكون موجودة.");
+  const reviewsCard = card("آراء الزبائن", reviews +
+    `<button class="btn ghost full" data-act="addReview" type="button">${icon("plus")} أضف رأياً</button>`);
+
+  return `<div class="page-head"><h2>المطعم</h2><p>الهوية التي يراها الزبون أولاً.</p></div>
+    ${card("الهوية", body)}
+    ${reviewsCard}`;
+}
+
+function screenContact() {
+  const d = state.doc;
+  const hours = arr(d.hours);
+  const hoursRows = hours.length
+    ? hours.map((h, i) => `<div class="pair-row" style="grid-template-columns:84px 1fr 1fr">
+        <span style="font-size:13.5px;font-weight:600">${esc(h.day || "يوم")}</span>
+        <input data-p="hours.${i}.open" data-t="text" type="time" value="${esc(h.open || "")}" dir="ltr" aria-label="يفتح">
+        <input data-p="hours.${i}.close" data-t="text" type="time" value="${esc(h.close || "")}" dir="ltr" aria-label="يغلق">
+      </div>`).join("")
+    : emptyState("لا مواعيد مسجلة. المواعيد تظهر في صفحة المطعم.");
+
+  const body = `<div class="fields">
+    ${fArea("address", d.address, { label: "العنوان كما يظهر للزبون", wide: true, rows: 2, help: "يظهر في قسم الموقع وفي بيانات المطعم على جوجل." })}
+    ${fText("mapsUrl", d.mapsUrl, { label: "رابط اللوكيشن على الخريطة", wide: true, type: "url", dir: "ltr", ph: "https://maps.app.goo.gl/...", help: "يظهر كزر «افتح في الخرائط». الخريطة داخل الصفحة رسم ثابت." })}
+  </div>`;
+
+  return `<div class="page-head"><h2>الموقع والتواصل</h2><p>العنوان والأرقام ومواعيد العمل.</p></div>
+    ${card("العنوان واللوكيشن", body)}
+    ${card("الأرقام والحسابات", `<div class="fields">
+        ${fText("phoneDisplay", d.phoneDisplay, { label: "رقم يظهر للزبون", dir: "ltr", ph: "+963 900 000 000" })}
+        ${fText("phoneLink", d.phoneLink, { label: "رقم الاتصال", dir: "ltr", ph: "+963900000000", help: "أرقام و+ فقط، بلا مسافات." })}
+        ${fText("whatsapp", d.whatsapp, { label: "واتساب", dir: "ltr", ph: "963900000000", help: "بصيغة دولية بلا + ولا مسافات." })}
+        ${fText("instagram", d.instagram, { label: "إنستغرام", dir: "ltr", ph: "https://instagram.com/..." })}
+        ${fText("facebook", d.facebook, { label: "فيسبوك", dir: "ltr", ph: "https://facebook.com/..." })}
+      </div>`)}
+    ${card("مواعيد العمل", `${hoursRows}<p class="hint">الوقت بصيغة 24 ساعة. اترك اليوم فارغاً إن كان مغلقاً.</p>`)}`;
+}
+
+function screenMenu() {
+  const d = state.doc;
+  const cats = arr(d.categories);
+  const rows = cats.length
+    ? cats.map((c) => {
+        const n = arr(d.menu).filter((x) => x.cat === c.id).length;
+        return rowLink(`#/menu/c/${encodeURIComponent(c.id)}`, "list", c.name || "تصنيف بلا اسم", `${n} صنف`);
+      }).join("")
+    : emptyState("لا تصنيفات بعد. ابدأ بتصنيف مثل «مقبلات» أو «مشروبات».");
+
+  return `<div class="page-head"><h2>المنيو</h2><p>اختر تصنيفاً لتعديل أصنافه، أو أضف تصنيفاً جديداً.</p></div>
+    <section class="card">
+      <div class="card-head"><h3>التصنيفات</h3><span class="note">${cats.length} تصنيف · ${arr(d.menu).length} صنف</span></div>
+      <div class="rows">${rows}</div>
+      <div class="card-body" style="border-top:1px solid var(--hairline)">
+        <button class="btn ghost full" data-act="addCat" type="button">${icon("plus")} أضف تصنيفاً</button>
+      </div>
+    </section>
+    <section class="card"><div class="rows">
+      ${rowLink("#/menu/offers", "tag", "العروض", `${arr(d.offers).length} عرض معروض في الصفحة`)}
+    </div></section>`;
+}
+
+function screenCategory(catId) {
+  const d = state.doc;
+  const ci = arr(d.categories).findIndex((c) => c.id === catId);
+  const cat = ci >= 0 ? d.categories[ci] : null;
+  if (!cat) return `<div class="page-head"><h2>التصنيف غير موجود</h2><p>ربما حُذف. ارجع إلى المنيو.</p></div>
+    <a class="btn soft" href="#/menu">رجوع إلى المنيو</a>`;
+  const items = arr(d.menu).map((it, i) => ({ it, i })).filter((x) => x.it.cat === catId);
+  const list = items.length
+    ? items.map(({ it }) => `<a class="row" href="#/menu/c/${encodeURIComponent(catId)}/i/${encodeURIComponent(it.id)}" data-name="${esc(it.name || "")}">
+        <span class="grow"><b>${esc(it.name || "صنف بلا اسم")}</b>
+          <small>${esc((it.desc || "").slice(0, 60))}${(it.desc || "").length > 60 ? "…" : ""}</small></span>
+        <span class="end"><span class="price">${esc(fmtPrice(it.price))}</span>
+          ${it.available === false ? `<span class="badge off">غير متوفر</span>` : ""}${icon("chev")}</span></a>`).join("")
+    : emptyState("لا أصناف في هذا التصنيف بعد.");
+
+  return `<div class="page-head"><h2 id="catTitle">${esc(cat.name || "تصنيف")}</h2><p>${items.length} صنف في هذا التصنيف.</p></div>
+    <section class="card">
+      <div class="card-head"><h3>اسم التصنيف</h3></div>
+      <div class="card-body"><div class="fields">
+        ${fText(`categories.${ci}.name`, cat.name, { label: "الاسم الظاهر", wide: true })}
+      </div>
+      <div class="row-actions">
+        <button class="btn danger" data-act="delCat" data-id="${esc(cat.id)}" type="button">${icon("trash")} احذف التصنيف</button>
+      </div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><h3>الأصناف</h3><span class="note">اضغط صنفاً لتعديله</span></div>
+      <div class="card-body" style="padding-bottom:0">
+        <div class="search">${icon("search")}<input type="search" id="itemSearch" placeholder="ابحث باسم الصنف" aria-label="بحث"></div>
+      </div>
+      <div class="rows" id="itemRows">${list}</div>
+      <div class="card-body" style="border-top:1px solid var(--hairline)">
+        <button class="btn ghost full" data-act="addItem" data-cat="${esc(cat.id)}" type="button">${icon("plus")} أضف صنفاً</button>
+      </div>
+    </section>`;
+}
+
+function pairRows(list, base, kind) {
+  const rows = arr(list).map((p, i) => `<div class="pair-row">
+      <input data-p="${base}.${i}.name" data-t="text" type="text" value="${esc(p.name || "")}" placeholder="الاسم" aria-label="الاسم">
+      <input data-p="${base}.${i}.price" data-t="number" type="number" step="any" inputmode="decimal" value="${esc(p.price ?? 0)}" aria-label="السعر">
+      <button class="iconbtn" data-act="delPair" data-kind="${kind}" data-i="${i}" type="button" aria-label="حذف">${icon("trash")}</button>
+    </div>`).join("");
+  return rows + `<button class="btn ghost sm" data-act="addPair" data-kind="${kind}" type="button">${icon("plus")} أضف ${kind === "sizes" ? "حجماً" : "إضافة"}</button>`;
+}
+
+function screenItem(catId, itemId) {
+  const d = state.doc;
+  const idx = menuIndex(itemId);
+  if (idx < 0) return `<div class="page-head"><h2>الصنف غير موجود</h2></div>
+    <a class="btn soft" href="#/menu/c/${encodeURIComponent(catId)}">رجوع إلى التصنيف</a>`;
+  const it = d.menu[idx];
+  const dish = (d.images && d.images.dishes && d.images.dishes[it.id]) || "";
+  const catOpts = arr(d.categories).map((c) => [c.id, c.name || c.id]);
+
+  const preview = `<div class="row" style="border:0;padding:0 0 4px">
+      ${dish ? `<img class="thumb" style="width:52px;height:52px" src="${esc(dish)}" alt="" onerror="this.style.display='none'">` : `<span class="ic">${icon("tag")}</span>`}
+      <span class="grow"><b id="itemPreviewName">${esc(it.name || "صنف بلا اسم")}</b><small><span id="itemPreviewPrice">${esc(fmtPrice(it.price))}</span> · ${esc(catOf(it.cat) ? catOf(it.cat).name : "بلا تصنيف")}</small></span>
+      ${it.available === false ? `<span class="badge off">غير متوفر</span>` : `<span class="badge on">متوفر</span>`}
+    </div>`;
+
+  return `<div class="page-head"><h2>تعديل الصنف</h2><p>كل ما هنا يظهر في المنيو.</p></div>
+    <section class="card"><div class="card-body">${preview}
+      <div class="fields">
+        ${fText(`menu.${idx}.name`, it.name, { label: "اسم الصنف", wide: true })}
+        ${fNum(`menu.${idx}.price`, it.price, { label: "السعر" })}
+        ${fSelect(`menu.${idx}.cat`, it.cat, catOpts, "التصنيف")}
+        ${fArea(`menu.${idx}.desc`, it.desc, { label: "الوصف", wide: true, rows: 3 })}
+        ${fText(`menu.${idx}.tags`, arr(it.tags).join("، "), { label: "الوسوم", wide: true, t: "csv", ph: "نباتي، الأكثر طلباً", help: "مفصولة بفاصلة. تظهر كشرائح صغيرة على الصنف." })}
+        ${fText(`images.dishes.${it.id}`, dish, { label: "صورة الصنف", wide: true, dir: "ltr", ph: "images/dish.jpg", help: "مسار داخل المستودع، أو اتركه فارغاً." })}
+      </div>
+      ${fSwitch(`menu.${idx}.available`, it.available !== false, "متوفر اليوم", "أطفئه ليظهر الصنف «غير متوفر» بلا حذفه.")}
+      <div class="row-actions"><button class="btn danger" data-act="delItem" data-id="${esc(it.id)}" type="button">${icon("trash")} احذف الصنف</button></div>
+    </div></section>
+    <section class="card"><div class="card-head"><h3>الأحجام</h3><span class="note">الفرق فوق سعر الصنف</span></div>
+      <div class="card-body">${pairRows(it.sizes, `menu.${idx}.sizes`, "sizes")}</div></section>
+    <section class="card"><div class="card-head"><h3>الإضافات</h3><span class="note">سعر كل إضافة</span></div>
+      <div class="card-body">${pairRows(it.extras, `menu.${idx}.extras`, "extras")}</div></section>`;
+}
+
+function screenOffers() {
+  const d = state.doc;
+  const offers = arr(d.offers);
+  const boxes = offers.length ? offers.map((o, i) => `<div class="item-box">
+      <div class="ib-head"><b>${esc(o.title || "عرض")}</b>
+        <button class="btn sm danger" data-act="delOffer" data-i="${i}" type="button">حذف</button></div>
+      <div class="fields">
+        ${fText(`offers.${i}.title`, o.title, { label: "اسم العرض", wide: true })}
+        ${fNum(`offers.${i}.price`, o.price, { label: "السعر" })}
+        ${fText(`offers.${i}.tag`, o.tag, { label: "الشارة", ph: "يومي" })}
+        ${fArea(`offers.${i}.desc`, o.desc, { label: "الوصف", wide: true, rows: 2 })}
+      </div></div>`).join("")
+    : emptyState("لا عروض حالياً. الصفحة تعرض قسم العروض عندما تكون موجودة.");
+
+  return `<div class="page-head"><h2>العروض</h2><p>عروض تظهر في قسم منفصل على الصفحتين.</p></div>
+    <section class="card"><div class="card-body">${boxes}
+      <button class="btn ghost full" data-act="addOffer" type="button">${icon("plus")} أضف عرضاً</button></div></section>`;
+}
+
+function screenDelivery() {
+  const d = state.doc;
+  const ord = d.ordering || {};
+  const zones = arr(ord.zones);
+  const zoneBoxes = zones.length ? zones.map((z, i) => `<div class="item-box">
+      <div class="ib-head"><b>${esc(z.name || "منطقة")}</b>
+        <button class="btn sm danger" data-act="delZone" data-i="${i}" type="button">حذف</button></div>
+      <div class="fields">
+        ${fText(`ordering.zones.${i}.name`, z.name, { label: "اسم المنطقة", wide: true })}
+        ${fNum(`ordering.zones.${i}.fee`, z.fee, { label: "تكلفة التوصيل" })}
+        ${fText(`ordering.zones.${i}.eta`, z.eta, { label: "وقت الوصول", ph: "30–45 دقيقة" })}
+      </div></div>`).join("")
+    : emptyState("لا مناطق توصيل. أضف منطقة واحدة على الأقل إن كان التوصيل متاحاً.");
+
+  return `<div class="page-head"><h2>التوصيل</h2><p>تكلفة التوصيل لكل منطقة والحد الأدنى للطلب.</p></div>
+    ${card("الطلبات", fSwitch("orderingEnabled", d.orderingEnabled !== false, "استقبال الطلبات", "يؤثر على صفحة العرض والطلب فقط؛ صفحة العرض تبقى عرضاً.") +
+      fSwitch("ordering.delivery", ord.delivery !== false, "توصيل", "الزبون يكتب عنوانه.") +
+      fSwitch("ordering.pickup", ord.pickup !== false, "استلام من المطعم", "الزبون يجي للمطعم."))}
+    ${card("الحد الأدنى", `<div class="fields">${fNum("ordering.minOrder", ord.minOrder, { label: "أقل قيمة للطلب", wide: true, help: "أقل من ذلك لا يُقبل الطلب." })}</div>`)}
+    <section class="card">
+      <div class="card-head"><h3>مناطق التوصيل والتكلفة</h3><span class="note">${zones.length} منطقة</span></div>
+      <div class="card-body">${zoneBoxes}
+        <button class="btn ghost full" data-act="addZone" type="button">${icon("plus")} أضف منطقة</button></div>
+    </section>`;
+}
+
+function screenSettings() {
+  const d = state.doc;
+  const cur = d.currency || {};
+  const connected = !!state.cfg.token;
+  const conn = `<div class="switch"><span class="txt"><b>حالة الرمز</b>
+      <small>${connected ? "محفوظ على هذا المتصفح. الحفظ يكتب في المستودع." : "غير مضبوط. تعديلاتك تبقى على هذا الجهاز فقط."}</small></span>
+      <span class="badge ${connected ? "on" : "off"}">${connected ? "متصل" : "غير متصل"}</span></div>
+    <ol class="steps">
+      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+      <li>الاسم: <b>restaurant-admin</b>، والمدة: سنة.</li>
+      <li>Repository access: <b>Only select repositories</b> ثم اختر <b>${esc(state.cfg.repo)}</b>.</li>
+      <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. لا شيء غيرها.</li>
+      <li>Generate token، انسخ الرمز (يبدأ بـ <span class="mono">github_pat_</span>) والصقه هنا.</li>
+    </ol>
+    <div class="fields">
+      <label class="f wide"><span>رمز GitHub</span>
+        <input id="tokenInput" type="password" class="ltr" placeholder="github_pat_..." autocomplete="off" spellcheck="false" autocapitalize="off">
+        <span class="help">يُحفظ على هذا المتصفح فقط. الصقه مرة واحدة.</span></label>
+      <label class="f"><span>المستودع (owner/repo)</span>
+        <input id="repoInput" type="text" class="ltr" value="${esc(state.cfg.owner + "/" + state.cfg.repo)}" autocomplete="off" spellcheck="false"></label>
+      <label class="f"><span>الفرع</span>
+        <input id="branchInput" type="text" class="ltr" value="${esc(state.cfg.branch)}" autocomplete="off" spellcheck="false"></label>
+    </div>
+    <div class="row-actions">
+      <button class="btn primary" data-act="connect" type="button">${icon("check")} تحقق واحفظ الرمز</button>
+      ${connected ? `<button class="btn ghost" data-act="forget" type="button">احذف الرمز من الجهاز</button>` : ""}
+    </div>
+    <p class="hint">الرمز لا يخرج من هذا الجهاز إلا إلى api.github.com. لو ضاع الجهاز، احذفه من إعدادات GitHub وأنشئ غيره.</p>`;
+
+  const dataCard = `<div class="row-actions" style="margin-top:0">
+      <button class="btn" data-act="reload" type="button">تحديث من GitHub</button>
+      <button class="btn" data-act="copyJson" type="button">انسخ JSON</button>
+      <button class="btn" data-act="downloadJson" type="button">نزّل نسخة</button>
+      <a class="btn ghost" href="https://github.com/${esc(state.cfg.owner)}/${esc(state.cfg.repo)}/edit/${esc(state.cfg.branch)}/content.json" target="_blank" rel="noopener">افتح content.json على GitHub</a>
+    </div>
+    <p class="hint">النسخة اليدوية: انسخ JSON، افتح الملف على GitHub، الصق، ثم Commit changes.</p>`;
+
+  return `<div class="page-head"><h2>الإعدادات</h2><p>العملة، اتصال GitHub، ونسخة احتياطية.</p></div>
+    ${card("العملة والأسعار", `<div class="fields">
+        ${fText("currency.symbol", cur.symbol, { label: "رمز العملة" })}
+        ${fSelect("currency.position", cur.position, [["after", "بعد الرقم"], ["before", "قبل الرقم"]], "موضع الرمز")}
+        ${fNum("currency.decimals", cur.decimals, { label: "عدد الخانات العشرية" })}
+        ${fSelect("currency.digits", cur.digits, [["latin", "أرقام لاتينية 1234"], ["arabic", "أرقام عربية ١٢٣٤"]], "شكل الأرقام")}
+      </div>`)}
+    ${card("الاتصال بـ GitHub", conn)}
+    ${card("النسخ والاحتياط", dataCard)}
+    ${card("الصفحات", `<div class="rows" style="margin:-14px -16px">
+      <a class="row" href="${PAGES.ordering}" target="_blank" rel="noopener"><span class="ic">${icon("ext")}</span>
+        <span class="grow"><b>صفحة العرض والطلب</b><small>${PAGES.ordering}</small></span></a>
+      <a class="row" href="${PAGES.display}" target="_blank" rel="noopener"><span class="ic">${icon("ext")}</span>
+        <span class="grow"><b>صفحة العرض فقط</b><small>${PAGES.display}</small></span></a>
+    </div>`)}`;
+}
+
+/* ═══════════ 5. الرسم والتوجيه ═══════════ */
+const SUBS = {
+  "": "", restaurant: "الاسم والوصف والشعار", menu: "التصنيفات والأصناف",
+  contact: "العنوان والأرقام والمواعيد", delivery: "التكلفة والمناطق", settings: "العملة والاتصال"
+};
+let lastHash = null;
+
+function banner(msg, kind) {
+  state.banner = msg ? { html: msg, kind: kind || "" } : null;
+  const slot = $("#bannerSlot");
+  if (slot) { if (state.banner) setBanner(state.banner.html, state.banner.kind); else setBanner(null); }
+}
+
+function render() {
+  const parts = routeParts();
+  let html, title = "الرئيسية", sub = "", back = null, tab = "";
+
+  if (state.loading) {
+    html = `<div class="page-head"><h2>جارٍ التحميل…</h2><p>نجيب أحدث محتوى.</p></div>
+      <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
+  } else if (!state.doc) {
+    html = `<div class="page-head"><h2>تعذّر تحميل المحتوى</h2></div>
+      <div class="row-actions"><button class="btn primary" data-act="reload" type="button">حاول مرة أخرى</button></div>`;
+  } else if (!parts.length) {
+    html = screenOverview(); title = "الرئيسية"; tab = "";
+    sub = state.doc.name || "";
+  } else if (parts[0] === "restaurant") {
+    html = screenRestaurant(); title = "المطعم"; tab = "restaurant"; back = "#/";
+  } else if (parts[0] === "contact") {
+    html = screenContact(); title = "الموقع والتواصل"; tab = "contact";
+  } else if (parts[0] === "delivery") {
+    html = screenDelivery(); title = "التوصيل"; tab = "delivery";
+  } else if (parts[0] === "settings") {
+    html = screenSettings(); title = "الإعدادات"; tab = "settings";
+  } else if (parts[0] === "menu") {
+    tab = "menu";
+    if (parts[1] === "offers") {
+      html = screenOffers(); title = "العروض"; back = "#/menu";
+    } else if (parts[1] === "c" && parts[2]) {
+      const catId = decodeURIComponent(parts[2]);
+      const cat = catOf(catId);
+      if (parts[3] === "i" && parts[4]) {
+        state.ctx = { catId, itemId: decodeURIComponent(parts[4]) };
+        html = screenItem(catId, state.ctx.itemId);
+        title = "تعديل الصنف"; back = `#/menu/c/${encodeURIComponent(catId)}`;
+      } else {
+        state.ctx = { catId };
+        html = screenCategory(catId);
+        title = cat ? (cat.name || "تصنيف") : "تصنيف";
+        back = "#/menu";
+      }
+    } else {
+      html = screenMenu(); title = "المنيو";
+    }
+  } else {
+    html = `<div class="page-head"><h2>الصفحة غير موجودة</h2><p>ارجع إلى الرئيسية.</p></div>
+      <a class="btn soft" href="#/">الرئيسية</a>`;
+  }
+
+  $("#screen").innerHTML = `<div id="bannerSlot"></div>` + html;
+  updateChrome(title, sub || SUBS[tab] || "", back, tab);
+  if (state.banner) setBanner(state.banner.html, state.banner.kind);
+  if (lastHash !== location.hash) { window.scrollTo(0, 0); lastHash = location.hash; }
+}
+
+/* ═══════════ 6. التعديل ═══════════ */
 function onEdit(ev) {
   const el = ev.target.closest("[data-p]");
-  if (!el || !doc) return;
+  if (!el || !state.doc) return;
   const p = el.dataset.p;
+  if (!p) return;
   const t = el.dataset.t || "text";
   let v;
   if (t === "bool") v = el.checked;
   else if (t === "number") v = el.value === "" ? 0 : Number(el.value);
   else if (t === "csv") v = el.value.split(/[,،]/).map((s) => s.trim()).filter(Boolean);
-  else if (t === "pairs") v = textToPairs(el.value);
   else v = el.value;
-  setPath(doc, p, v);
-  if (p.endsWith(".name") || p.endsWith(".title")) {
-    const head = el.closest(".item") && el.closest(".item").querySelector(".item-head b");
-    if (head) head.textContent = el.value || "صنف";
+  setPath(state.doc, p, v);
+  setDirty(true);
+  if (p === "name") {
+    $("#brandName").textContent = v || "مطعمي";
+    $("#brandMark").textContent = String(v || "").trim().charAt(0) || "م";
+    $("#topSub").textContent = v || "";
   }
+  if (p.endsWith(".name") || p.endsWith(".title")) {
+    const head = el.closest(".item-box") && el.closest(".item-box").querySelector(".ib-head b");
+    if (head) head.textContent = v || "—";
+    const pn = $("#itemPreviewName");
+    if (pn && p.startsWith("menu.")) pn.textContent = v || "صنف بلا اسم";
+    const ct = $("#catTitle");
+    if (ct && p.startsWith("categories.")) { ct.textContent = v || "تصنيف"; $("#topTitle").textContent = v || "تصنيف"; }
+  }
+  const priceNode = $("#itemPreviewPrice");
+  if (priceNode && p.startsWith("menu.") && p.endsWith(".price")) priceNode.textContent = fmtPrice(v);
 }
-$("#form").addEventListener("input", onEdit);
-$("#form").addEventListener("change", onEdit);
 
-$("#form").addEventListener("click", (ev) => {
+document.addEventListener("input", onEdit);
+document.addEventListener("change", onEdit);
+document.addEventListener("input", (ev) => {
+  if (ev.target.id !== "itemSearch") return;
+  const q = ev.target.value.trim();
+  $$("#itemRows a").forEach((a) => {
+    a.style.display = !q || String(a.dataset.name || "").includes(q) ? "" : "none";
+  });
+});
+
+/* ═══════════ 7. الأفعال ═══════════ */
+function touch() { setDirty(true); render(); }
+function uid(prefix) { return prefix + "-" + Date.now().toString(36); }
+function confirmDo(msg) { return window.confirm(msg); }
+
+document.addEventListener("click", async (ev) => {
   const b = ev.target.closest("[data-act]");
-  if (!b || !doc) return;
+  if (!b) return;
   const act = b.dataset.act;
+  const d = state.doc;
   const i = Number(b.dataset.i);
+
+  if (act === "save") return save();
+  if (act === "reload") return load();
+  if (act === "connect") return connect();
+  if (act === "forget") {
+    state.cfg.token = ""; writeCfg(); toast("حُذف الرمز من هذا الجهاز"); return render();
+  }
+  if (act === "copyJson") return copyJson();
+  if (act === "downloadJson") return downloadJson();
+  if (act === "restoreDraft") {
+    if (!state.draft) return;
+    state.doc = state.draft.doc; normalize(); state.draft = null;
+    banner(null); setDirty(true); render(); toast("استعدنا تعديلاتك غير المحفوظة");
+    return;
+  }
+  if (act === "discardDraft") { clearDraft(); state.draft = null; banner(null); render(); return; }
+  if (!d) return;
+
+  if (act === "addCat") {
+    const id = uid("cat");
+    arr(d.categories).push({ id, name: "تصنيف جديد" });
+    touch(); go(`#/menu/c/${encodeURIComponent(id)}`);
+    setTimeout(() => { const f = $('[data-p^="categories."]'); if (f) { f.focus(); f.select(); } }, 80);
+    return;
+  }
+  if (act === "delCat") {
+    const id = b.dataset.id;
+    const has = arr(d.menu).some((x) => x.cat === id);
+    if (has) { banner("التصنيف فيه أصناف. انقلها لتصنيف آخر أو احذفها أولاً.", "err"); return; }
+    if (!confirmDo("حذف التصنيف نهائياً؟")) return;
+    d.categories = arr(d.categories).filter((c) => c.id !== id);
+    setDirty(true); go("#/menu"); return;
+  }
+  if (act === "addItem") {
+    const cat = b.dataset.cat;
+    const id = uid("it");
+    arr(d.menu).push({ id, cat, name: "صنف جديد", desc: "", price: 0, tags: [], available: true });
+    setDirty(true); go(`#/menu/c/${encodeURIComponent(cat)}/i/${encodeURIComponent(id)}`);
+    setTimeout(() => { const f = $('[data-p$=".name"]'); if (f) { f.focus(); f.select(); } }, 80);
+    return;
+  }
   if (act === "delItem") {
-    if (!confirm("حذف الصنف نهائياً من المنيو؟")) return;
-    doc.menu.splice(i, 1); render();
-  } else if (act === "addItem") {
-    const id = "it-" + Date.now().toString(36);
-    doc.menu.push({ id, cat: b.dataset.cat, name: "صنف جديد", desc: "", price: 0, tags: [], available: true });
-    render();
-  } else if (act === "addCat") {
-    doc.categories.push({ id: "cat-" + Date.now().toString(36), name: "تصنيف جديد" });
-    render();
-  } else if (act === "delCat") {
-    const c = doc.categories[i];
-    if (!c) return;
-    if (doc.menu.some((x) => x.cat === c.id)) { alert("هذا التصنيف فيه أصناف. انقلها أو احذفها أولاً."); return; }
-    if (!confirm("حذف التصنيف؟")) return;
-    doc.categories.splice(i, 1); render();
-  } else if (act === "addZone") {
-    doc.ordering.zones.push({ name: "منطقة جديدة", fee: 0, eta: "" });
-    render();
-  } else if (act === "delZone") {
-    doc.ordering.zones.splice(i, 1); render();
-  } else if (act === "addOffer") {
-    doc.offers.push({ id: "offer-" + Date.now().toString(36), title: "عرض جديد", desc: "", price: 0, tag: "" });
-    render();
-  } else if (act === "delOffer") {
-    if (!confirm("حذف العرض؟")) return;
-    doc.offers.splice(i, 1); render();
+    const id = b.dataset.id;
+    if (!confirmDo("حذف الصنف نهائياً من المنيو؟")) return;
+    const catId = state.ctx.catId;
+    d.menu = arr(d.menu).filter((x) => x.id !== id);
+    if (d.images && d.images.dishes) delete d.images.dishes[id];
+    setDirty(true); go(`#/menu/c/${encodeURIComponent(catId)}`); return;
+  }
+  if (act === "addPair" || act === "delPair") {
+    const idx = menuIndex(state.ctx.itemId);
+    if (idx < 0) return;
+    const it = d.menu[idx];
+    const key = b.dataset.kind;
+    if (!Array.isArray(it[key])) it[key] = [];
+    if (act === "addPair") it[key].push({ name: "", price: 0 });
+    else it[key].splice(i, 1);
+    return touch();
+  }
+  if (act === "addZone") {
+    if (!d.ordering) d.ordering = {};
+    if (!Array.isArray(d.ordering.zones)) d.ordering.zones = [];
+    d.ordering.zones.push({ name: "منطقة جديدة", fee: 0, eta: "" });
+    return touch();
+  }
+  if (act === "delZone") {
+    if (!confirmDo("حذف منطقة التوصيل؟")) return;
+    d.ordering.zones.splice(i, 1); return touch();
+  }
+  if (act === "addOffer") {
+    arr(d.offers).push({ id: uid("offer"), title: "عرض جديد", desc: "", price: 0, tag: "" });
+    return touch();
+  }
+  if (act === "delOffer") {
+    if (!confirmDo("حذف العرض؟")) return;
+    d.offers.splice(i, 1); return touch();
+  }
+  if (act === "addReview") {
+    if (!Array.isArray(d.reviews)) d.reviews = [];
+    d.reviews.push({ text: "", name: "" });
+    return touch();
+  }
+  if (act === "delReview") {
+    if (!confirmDo("حذف الرأي؟")) return;
+    d.reviews.splice(i, 1); return touch();
   }
 });
 
-/* ═══ التحميل ═══ */
+/* ═══════════ 8. البيانات ═══════════ */
 function normalize() {
-  doc = doc && typeof doc === "object" ? doc : {};
-  doc.categories = Array.isArray(doc.categories) ? doc.categories : [];
-  doc.menu = Array.isArray(doc.menu) ? doc.menu : [];
-  doc.offers = Array.isArray(doc.offers) ? doc.offers : [];
-  doc.hours = Array.isArray(doc.hours) ? doc.hours : [];
-  doc.currency = doc.currency && typeof doc.currency === "object" ? doc.currency : {};
-  doc.images = doc.images && typeof doc.images === "object" ? doc.images : {};
-  doc.images.dishes = doc.images.dishes && typeof doc.images.dishes === "object" ? doc.images.dishes : {};
-  doc.ordering = doc.ordering && typeof doc.ordering === "object" ? doc.ordering : {};
-  doc.ordering.zones = Array.isArray(doc.ordering.zones) ? doc.ordering.zones : [];
-  doc.menu.forEach((it) => { if (!Array.isArray(it.tags)) it.tags = []; });
+  const d = (state.doc = state.doc && typeof state.doc === "object" ? state.doc : {});
+  d.categories = arr(d.categories);
+  d.menu = arr(d.menu);
+  d.offers = arr(d.offers);
+  d.hours = arr(d.hours);
+  d.reviews = arr(d.reviews);
+  d.currency = d.currency && typeof d.currency === "object" ? d.currency : {};
+  d.images = d.images && typeof d.images === "object" ? d.images : {};
+  d.images.dishes = d.images.dishes && typeof d.images.dishes === "object" ? d.images.dishes : {};
+  d.ordering = d.ordering && typeof d.ordering === "object" ? d.ordering : {};
+  d.ordering.zones = arr(d.ordering.zones);
+  d.menu.forEach((it) => {
+    if (!Array.isArray(it.tags)) it.tags = [];
+    if (!it.cat && d.categories[0]) it.cat = d.categories[0].id;
+  });
+  if (d.currency.symbol === undefined) d.currency.symbol = "";
 }
 
 function b64(str) {
@@ -402,69 +1014,106 @@ function unb64(s) {
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
   return new TextDecoder().decode(bytes);
 }
-function apiUrl() {
-  return `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
-}
-function headers() {
-  return { "Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github+json" };
-}
+function apiUrl() { return `https://api.github.com/repos/${state.cfg.owner}/${state.cfg.repo}/contents/${state.cfg.path}`; }
+function headers() { return { "Authorization": "Bearer " + state.cfg.token, "Accept": "application/vnd.github+json" }; }
 function apiError(status) {
-  if (status === 401) return "الرمز غير صالح أو منتهي. أنشئ رمزاً جديداً والصقه في قسم الاتصال.";
+  if (status === 401) return "الرمز غير صالح أو منتهي. أنشئ رمزاً جديداً من الإعدادات.";
   if (status === 403) return "الرمز بلا صلاحية كتابة. تأكد أن Contents = Read and write على هذا المستودع.";
   if (status === 404) return "لم أجد المستودع أو الملف. راجع اسم المستودع والفرع، وتأكد أن الرمز يشمل هذا المستودع.";
   if (status === 409) return "تعارض: الملف تغيّر من مكان آخر. اضغط تحديث ثم أعد الحفظ.";
-  if (status === 422) return "الطلب مرفوض (422). غالباً sha غير مطابق. اضغط تحديث ثم أعد الحفظ.";
+  if (status === 422) return "الطلب مرفوض (422). اضغط تحديث ثم أعد الحفظ.";
   return "فشل الطلب (" + status + "). تحقق من الاتصال وحاول مرة أخرى.";
 }
 
 async function load() {
-  banner("جارٍ تحميل المحتوى…");
+  state.loading = true;
+  state.banner = null;
+  render();
   try {
-    if (cfg.token) {
-      const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
+    let remote = null, viaApi = false;
+    if (state.cfg.token) {
+      const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(state.cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
       if (r.ok) {
         const j = await r.json();
-        sha = j.sha;
-        doc = JSON.parse(unb64(j.content));
-        normalize(); render(); banner(null);
-        return;
-      }
-      if (r.status !== 404) throw new Error(apiError(r.status));
-      sha = null;
+        state.sha = j.sha;
+        remote = JSON.parse(unb64(j.content));
+        viaApi = true;
+      } else if (r.status !== 404) {
+        throw new Error(apiError(r.status));
+      } else state.sha = null;
     }
-    const r = await fetch("content.json?v=" + Date.now(), { cache: "no-store" });
-    if (!r.ok) throw new Error("content.json غير موجود في الموقع بعد. احفظ مرة واحدة من هنا لإنشائه.");
-    doc = await r.json();
-    normalize(); render(); banner(null);
+    if (!remote) {
+      const r = await fetch("content.json?v=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) throw new Error("content.json غير موجود بعد. احفظ مرة واحدة من هنا لإنشائه.");
+      remote = await r.json();
+    }
+    state.doc = remote;
+    normalize();
+    state.loading = false;
+    state.dirty = false;
+    render();
+    checkDraft(viaApi);
   } catch (e) {
-    banner(e.message || "تعذّر تحميل المحتوى.", "err");
-    if (!doc) render();
+    state.loading = false;
+    state.banner = { html: esc(e.message || "تعذّر تحميل المحتوى."), kind: "err" };
+    render();
   }
 }
 
-/* ═══ الحفظ ═══ */
+function validate() {
+  const d = state.doc, out = [];
+  if (!String(d.name || "").trim()) out.push({ t: "اسم المطعم فاضي.", h: "#/restaurant" });
+  arr(d.categories).forEach((c) => {
+    if (!String(c.name || "").trim()) out.push({ t: "فيه تصنيف بلا اسم.", h: `#/menu/c/${encodeURIComponent(c.id)}` });
+  });
+  arr(d.menu).forEach((it, i) => {
+    const h = `#/menu/c/${encodeURIComponent(it.cat)}/i/${encodeURIComponent(it.id)}`;
+    if (!String(it.name || "").trim()) out.push({ t: `الصنف رقم ${i + 1} بلا اسم.`, h });
+    if (!Number.isFinite(Number(it.price))) out.push({ t: `سعر «${it.name || i + 1}» غير صحيح.`, h });
+  });
+  arr(d.ordering && d.ordering.zones).forEach((z) => {
+    if (!String(z.name || "").trim()) out.push({ t: "فيه منطقة توصيل بلا اسم.", h: "#/delivery" });
+  });
+  return out;
+}
+
+function setSaving(on) {
+  $$('[data-act="save"]').forEach((b) => {
+    b.disabled = on;
+    const lab = b.querySelector(".save-label");
+    if (lab) lab.textContent = on ? "…" : "حفظ";
+  });
+}
+
 async function save() {
-  if (!doc) return;
-  if (!cfg.token) {
-    $("#setup").open = true;
-    banner("أضف رمز GitHub أولاً من قسم الاتصال، أو استخدم البديل اليدوي: انسخ JSON والصقه على GitHub.", "err");
+  if (!state.doc) return;
+  if (!state.cfg.token) {
+    banner(`<div>الحفظ على GitHub محتاج رمزاً. تقدر كذلك تنسخ JSON من الإعدادات وتحفظه يدوياً.</div>
+      <div class="acts"><a class="btn sm primary" href="#/settings">اضبط الرمز</a></div>`, "err");
+    window.scrollTo(0, 0);
     return;
   }
-  const btn = $("#saveBtn");
-  btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+  const issues = validate();
+  if (issues.length) {
+    banner(`<div><b>قبل الحفظ، خلّص دي:</b><ul class="steps">${issues.slice(0, 4).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></div>
+      <div class="acts"><a class="btn sm primary" href="${issues[0].h}">افتح أول واحدة</a></div>`, "err");
+    window.scrollTo(0, 0);
+    return;
+  }
+  setSaving(true);
   banner("جارٍ الحفظ على GitHub…");
   try {
-    const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
-    if (r.status === 404) sha = null;
+    const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(state.cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
+    if (r.status === 404) state.sha = null;
     else if (!r.ok) throw new Error(apiError(r.status));
-    else sha = (await r.json()).sha;
+    else state.sha = (await r.json()).sha;
 
     const body = {
       message: "لوحة الإدارة: تحديث المحتوى",
-      content: b64(JSON.stringify(doc, null, 2) + "\n"),
-      branch: cfg.branch
+      content: b64(JSON.stringify(state.doc, null, 2) + "\n"),
+      branch: state.cfg.branch
     };
-    if (sha) body.sha = sha;
+    if (state.sha) body.sha = state.sha;
 
     const p = await fetch(apiUrl(), {
       method: "PUT",
@@ -473,72 +1122,109 @@ async function save() {
     });
     if (!p.ok) throw new Error(apiError(p.status));
     const j = await p.json();
-    if (j && j.content && j.content.sha) sha = j.content.sha;
-    const link = j && j.commit && j.commit.html_url
-      ? ` <a href="${esc(j.commit.html_url)}" target="_blank" rel="noopener">النسخة المحفوظة</a>` : "";
-    banner("تم الحفظ. التغيير يظهر على الصفحتين خلال دقيقة تقريباً." + link, "ok");
+    if (j && j.content && j.content.sha) state.sha = j.content.sha;
+    const link = j && j.commit && j.commit.html_url ? j.commit.html_url : null;
+    state.commit = link;
+    state.dirty = false;
+    clearDraft();
+    ["#topDot", "#sideDot"].forEach((s) => { const el = $(s); if (el) el.hidden = true; });
+    banner(`<div><b>تم الحفظ.</b> التغيير يظهر على الصفحتين خلال دقيقة تقريباً.</div>
+      <div class="acts">${link ? `<a class="btn sm" href="${esc(link)}" target="_blank" rel="noopener">النسخة المحفوظة</a>` : ""}
+      <a class="btn sm ghost" href="${PAGES.ordering}" target="_blank" rel="noopener">شوف الصفحة</a></div>`, "ok");
     toast("تم الحفظ");
+    window.scrollTo(0, 0);
   } catch (e) {
-    banner(e.message || "فشل الحفظ.", "err");
+    banner(esc(e.message || "فشل الحفظ."), "err");
   } finally {
-    btn.disabled = false; btn.textContent = "حفظ ونشر";
+    setSaving(false);
   }
 }
 
-/* ═══ الاتصال ═══ */
 async function connect() {
-  const token = $("#token").value.trim();
-  const repoRaw = $("#repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
-  const branch = $("#branch").value.trim() || "main";
-  if (!token) { setSetupState("أضف الرمز", "off"); return; }
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repoRaw)) { setSetupState("اسم المستودع غير صحيح", "off"); return; }
-  const [owner, repo] = repoRaw.split("/");
-  cfg = Object.assign({}, cfg, { owner, repo, branch, token });
-  setSetupState("جارٍ التحقق…");
+  const tokenEl = $("#tokenInput"), repoEl = $("#repoInput"), branchEl = $("#branchInput");
+  const token = (tokenEl && tokenEl.value || "").trim();
+  const repoRaw = (repoEl && repoEl.value || "").trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
+  const branch = (branchEl && branchEl.value || "").trim() || "main";
+  if (!token) { toast("الصق الرمز أولاً"); if (tokenEl) tokenEl.focus(); return; }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repoRaw)) { toast("اسم المستودع لازم يكون owner/repo"); if (repoEl) repoEl.focus(); return; }
+  const parts = repoRaw.split("/");
+  const prev = Object.assign({}, state.cfg);
+  state.cfg = Object.assign({}, state.cfg, { owner: parts[0], repo: parts[1], branch, token });
+  banner("جارٍ التحقق من الرمز…");
   try {
-    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: headers(), cache: "no-store" });
+    const r = await fetch(`https://api.github.com/repos/${parts[0]}/${parts[1]}`, { headers: headers(), cache: "no-store" });
     if (!r.ok) throw new Error(apiError(r.status));
     writeCfg();
-    setSetupState("متصل", "on");
-    toast("تم حفظ الرمز في هذا المتصفح");
-    $("#token").value = "";
-    load();
+    if (tokenEl) tokenEl.value = "";
+    toast("تم حفظ الرمز على هذا الجهاز");
+    await load();
+    banner(`<div><b>الرمز شغال.</b> أي «حفظ ونشر» بعد كده يكتب في <span class="mono">content.json</span>.</div>`, "ok");
   } catch (e) {
-    setSetupState("فشل الاتصال", "off");
-    banner(e.message || "تعذّر التحقق من الرمز.", "err");
+    state.cfg = prev;
+    writeCfg();
+    banner(esc(e.message || "تعذّر التحقق من الرمز."), "err");
   }
 }
 
-function updateSetupState() {
-  setSetupState(cfg.token ? "مضبوط" : "غير مضبوط", cfg.token ? "on" : "");
-}
-
-/* ═══ أزرار ═══ */
-$("#saveBtn").addEventListener("click", save);
-$("#reloadBtn").addEventListener("click", load);
-$("#connectBtn").addEventListener("click", connect);
-$("#forgetBtn").addEventListener("click", () => {
-  cfg.token = ""; writeCfg(); updateSetupState(); toast("حُذف الرمز من هذا المتصفح");
-});
-$("#copyBtn").addEventListener("click", async () => {
-  const text = JSON.stringify(doc || {}, null, 2) + "\n";
+async function copyJson() {
+  const text = JSON.stringify(state.doc || {}, null, 2) + "\n";
   try {
     await navigator.clipboard.writeText(text);
     toast("نُسخ JSON");
   } catch (e) {
     const ta = document.createElement("textarea");
-    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); toast("نُسخ JSON"); } catch (e2) { toast("لم يتم النسخ، حدّد النص يدوياً"); }
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("نُسخ JSON"); }
+    catch (e2) { toast("لم يتم النسخ، حدّد النص يدوياً"); }
     document.body.removeChild(ta);
   }
-});
+}
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(state.doc || {}, null, 2) + "\n"], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "content.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toast("نزّلنا نسخة");
+}
 
-/* ═══ الإقلاع ═══ */
-$("#repo").value = cfg.owner + "/" + cfg.repo;
-$("#branch").value = cfg.branch;
-$("#editOnGithub").href = `https://github.com/${cfg.owner}/${cfg.repo}/edit/${cfg.branch}/${cfg.path}`;
-updateSetupState();
+/* ═══════════ 9. مسودة محلية ═══════════ */
+let draftTimer = null;
+function scheduleDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ ts: Date.now(), doc: state.doc })); } catch (e) {}
+  }, 700);
+}
+function readDraft() {
+  try { return JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (e) { return null; }
+}
+function clearDraft() { try { localStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+function checkDraft(viaApi) {
+  const dr = readDraft();
+  if (!dr || !dr.doc) return;
+  if (JSON.stringify(dr.doc) === JSON.stringify(state.doc)) { clearDraft(); return; }
+  state.draft = dr;
+  let when = "";
+  try { when = new Date(dr.ts).toLocaleString("ar", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { when = ""; }
+  banner(`<div><b>فيه تعديلات غير محفوظة من زيارة سابقة.</b>${when ? `<div class="mini" style="border:0;padding:0;margin-top:4px">${esc(when)}${viaApi ? "" : " · نسخة الجهاز"}</div>` : ""}</div>
+    <div class="acts"><button class="btn sm primary" data-act="restoreDraft" type="button">استعدها</button>
+    <button class="btn sm ghost" data-act="discardDraft" type="button">تجاهلها</button></div>`);
+}
+
+/* ═══════════ 10. الإقلاع ═══════════ */
+window.addEventListener("hashchange", () => { state.banner = null; render(); });
+window.addEventListener("beforeunload", (e) => {
+  if (state.dirty) { e.preventDefault(); e.returnValue = ""; }
+});
+paintSideNav();
+render();
 load();
 </script>
 </body>
