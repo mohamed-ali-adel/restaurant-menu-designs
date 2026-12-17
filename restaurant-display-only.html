@@ -715,7 +715,9 @@ function mergeSite(src) {
   CONTENT_KEYS.forEach(function (k) {
     if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== null && src[k] !== undefined) SITE[k] = src[k];
   });
-  if (typeof src.orderingEnabled === "boolean") ORDERING_ENABLED = src.orderingEnabled;
+  /* المفتاح في الصفحة هو الحاكم: صفحة مبنية بـ false تبقى عرضاً فقط،
+     وصفحة مبنية بـ true تتبع قيمة اللوحة. */
+  if (typeof src.orderingEnabled === "boolean" && ORDERING_ENABLED) ORDERING_ENABLED = src.orderingEnabled;
   fillDefaults(SITE, SITE_DEFAULTS);
   normalizeMenu(SITE.menu);
   normalizeMenu(SITE.offers);

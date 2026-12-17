@@ -262,7 +262,7 @@ function render() {
         ${inp(`ordering.zones.${i}.eta`, z.eta, { label: "وقت الوصول", wide: true })}
       </div></div>`).join("");
   out.push(`<h2 class="sec">الطلبات والتوصيل</h2><div class="card"><div class="card-body">
-    ${chk("orderingEnabled", doc.orderingEnabled !== false, "الطلبات مشغّلة (سلة + واتساب)")}
+    ${chk("orderingEnabled", doc.orderingEnabled !== false, "الطلبات مشغّلة على صفحة العرض والطلب")}
     ${chk("ordering.delivery", ord.delivery !== false, "توصيل")}
     ${chk("ordering.pickup", ord.pickup !== false, "استلام من المطعم")}
     <div class="grid" style="margin-top:8px">${inp("ordering.minOrder", ord.minOrder, { label: "الحد الأدنى للطلب", type: "number" })}</div>
