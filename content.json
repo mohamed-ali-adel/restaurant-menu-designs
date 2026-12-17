@@ -1,0 +1,388 @@
+{
+  "name": "مطعم الرواق",
+  "tagline": "مطبخ يومي، مكوّنات طازجة، وأسعار واضحة قبل الطلب.",
+  "logoImage": "",
+  "phoneDisplay": "+963 000 000 000",
+  "phoneLink": "+963000000000",
+  "whatsapp": "963000000000",
+  "address": "شارع المثال، بناية 12، المدينة",
+  "mapsUrl": "",
+  "instagram": "",
+  "facebook": "",
+  "currency": {
+    "symbol": "$",
+    "position": "after",
+    "decimals": 0,
+    "digits": "latin"
+  },
+  "hours": [
+    {
+      "day": "السبت",
+      "open": "11:00",
+      "close": "23:00"
+    },
+    {
+      "day": "الأحد",
+      "open": "11:00",
+      "close": "23:00"
+    },
+    {
+      "day": "الاثنين",
+      "open": "11:00",
+      "close": "23:00"
+    },
+    {
+      "day": "الثلاثاء",
+      "open": "11:00",
+      "close": "23:00"
+    },
+    {
+      "day": "الأربعاء",
+      "open": "11:00",
+      "close": "23:00"
+    },
+    {
+      "day": "الخميس",
+      "open": "11:00",
+      "close": "00:00"
+    },
+    {
+      "day": "الجمعة",
+      "open": "13:00",
+      "close": "00:00"
+    }
+  ],
+  "images": {
+    "hero": "images/hero.jpg",
+    "about": "images/about.jpg",
+    "gallery": [
+      "images/gallery-1.jpg",
+      "images/gallery-2.jpg",
+      "images/gallery-3.jpg",
+      "images/gallery-4.jpg",
+      "images/gallery-5.jpg",
+      "images/gallery-6.jpg"
+    ],
+    "dishes": {
+      "caesar": "images/caesar.jpg",
+      "soup": "images/soup.jpg",
+      "hummus": "images/hummus.jpg",
+      "fries": "images/fries.jpg",
+      "burger": "images/burger.jpg",
+      "pizza": "images/pizza.jpg",
+      "pasta": "images/pasta.jpg",
+      "chicken": "images/chicken.jpg",
+      "bowl": "images/bowl.jpg",
+      "cheesecake": "images/cheesecake.jpg",
+      "brownie": "images/brownie.jpg",
+      "icecream": "images/icecream.jpg",
+      "orange": "images/orange.jpg",
+      "coffee": "images/coffee.jpg",
+      "tea": "images/tea.jpg",
+      "water": "images/water.jpg",
+      "offer-lunch": "images/offer-lunch.jpg",
+      "offer-family": "images/offer-family.jpg"
+    }
+  },
+  "categories": [
+    {
+      "id": "starters",
+      "name": "مقبلات"
+    },
+    {
+      "id": "mains",
+      "name": "أطباق رئيسية"
+    },
+    {
+      "id": "sweets",
+      "name": "حلويات"
+    },
+    {
+      "id": "drinks",
+      "name": "مشروبات"
+    }
+  ],
+  "menu": [
+    {
+      "id": "caesar",
+      "cat": "starters",
+      "name": "سلطة سيزر",
+      "desc": "خس روماني، دجاج مشوي، بارميزان، خبز محمّص، صوص سيزر.",
+      "price": 22,
+      "tags": [
+        "الأكثر طلباً"
+      ],
+      "extras": [
+        {
+          "name": "جبن إضافي",
+          "price": 3
+        },
+        {
+          "name": "دجاج إضافي",
+          "price": 6
+        }
+      ]
+    },
+    {
+      "id": "soup",
+      "cat": "starters",
+      "name": "شوربة طماطم",
+      "desc": "طماطم مشوية، ريحان، خبز محمّص على الجانب.",
+      "price": 16,
+      "tags": [
+        "نباتي"
+      ]
+    },
+    {
+      "id": "hummus",
+      "cat": "starters",
+      "name": "حمص بالطحينة",
+      "desc": "حمص مهروس، طحينة، زيت زيتون، خبز عربي.",
+      "price": 14,
+      "tags": [
+        "نباتي"
+      ]
+    },
+    {
+      "id": "fries",
+      "cat": "starters",
+      "name": "بطاطا مقلية",
+      "desc": "مقرمشة، ملح بحري، صوص البيت.",
+      "price": 12,
+      "tags": [],
+      "sizes": [
+        {
+          "name": "وسط",
+          "price": 0
+        },
+        {
+          "name": "كبير",
+          "price": 4
+        }
+      ]
+    },
+    {
+      "id": "burger",
+      "cat": "mains",
+      "name": "برغر لحم",
+      "desc": "لحم بقري 180 غ، شيدر، خس، طماطم، صوص البيت، مع بطاطا.",
+      "price": 38,
+      "tags": [
+        "الأكثر طلباً"
+      ],
+      "sizes": [
+        {
+          "name": "مفرد",
+          "price": 0
+        },
+        {
+          "name": "مزدوج",
+          "price": 12
+        }
+      ],
+      "extras": [
+        {
+          "name": "جبن شيدر",
+          "price": 4
+        },
+        {
+          "name": "بيكون",
+          "price": 6
+        }
+      ]
+    },
+    {
+      "id": "pizza",
+      "cat": "mains",
+      "name": "بيتزا مارغريتا",
+      "desc": "عجينة رقيقة، صلصة طماطم، موزاريلا، ريحان طازج.",
+      "price": 30,
+      "tags": [
+        "نباتي"
+      ],
+      "sizes": [
+        {
+          "name": "وسط",
+          "price": 0
+        },
+        {
+          "name": "كبير",
+          "price": 10
+        }
+      ]
+    },
+    {
+      "id": "pasta",
+      "cat": "mains",
+      "name": "باستا ألفريدو",
+      "desc": "فيتوتشيني، كريمة، بارميزان، دجاج مشوي.",
+      "price": 32,
+      "tags": []
+    },
+    {
+      "id": "chicken",
+      "cat": "mains",
+      "name": "دجاج مشوي بالأعشاب",
+      "desc": "نصف دجاج، أعشاب، ليمون، بطاطا مشوية.",
+      "price": 34,
+      "tags": [
+        "بدون غلوتين"
+      ]
+    },
+    {
+      "id": "bowl",
+      "cat": "mains",
+      "name": "بولة الحبوب",
+      "desc": "كينوا، حمص، أفوكادو، خضار موسمية، صوص ليمون.",
+      "price": 26,
+      "tags": [
+        "نباتي",
+        "نباتي صرف"
+      ],
+      "available": false
+    },
+    {
+      "id": "cheesecake",
+      "cat": "sweets",
+      "name": "تشيز كيك",
+      "desc": "قاعدة بسكويت، جبن كريمي، صوص فراولة.",
+      "price": 18,
+      "tags": []
+    },
+    {
+      "id": "brownie",
+      "cat": "sweets",
+      "name": "براوني بالشوكولاتة",
+      "desc": "شوكولاتة داكنة، جوز، آيس كريم فانيلا.",
+      "price": 20,
+      "tags": [
+        "مكسرات",
+        "جديد"
+      ]
+    },
+    {
+      "id": "icecream",
+      "cat": "sweets",
+      "name": "آيس كريم",
+      "desc": "فانيلا أو شوكولاتة، بصوص اختياري.",
+      "price": 12,
+      "tags": [],
+      "sizes": [
+        {
+          "name": "سكوب",
+          "price": 0
+        },
+        {
+          "name": "سكوبان",
+          "price": 5
+        }
+      ]
+    },
+    {
+      "id": "orange",
+      "cat": "drinks",
+      "name": "عصير برتقال",
+      "desc": "طازج، بلا سكر مضاف.",
+      "price": 10,
+      "tags": [
+        "نباتي",
+        "بدون غلوتين"
+      ]
+    },
+    {
+      "id": "coffee",
+      "cat": "drinks",
+      "name": "قهوة مختصة",
+      "desc": "إسبريسو أو أمريكانو أو لاتيه.",
+      "price": 8,
+      "tags": [],
+      "sizes": [
+        {
+          "name": "صغير",
+          "price": 0
+        },
+        {
+          "name": "كبير",
+          "price": 3
+        }
+      ],
+      "extras": [
+        {
+          "name": "حليب شوفان",
+          "price": 3
+        }
+      ]
+    },
+    {
+      "id": "tea",
+      "cat": "drinks",
+      "name": "شاي بالنعناع",
+      "desc": "شاي أسود، نعناع طازج.",
+      "price": 6,
+      "tags": [
+        "نباتي"
+      ]
+    },
+    {
+      "id": "water",
+      "cat": "drinks",
+      "name": "مياه معدنية",
+      "desc": "قارورة 500 مل.",
+      "price": 3,
+      "tags": []
+    }
+  ],
+  "offers": [
+    {
+      "id": "offer-lunch",
+      "title": "عرض الغداء",
+      "desc": "طبق رئيسي + مقبلات + مشروب. كل يوم من 12 إلى 4.",
+      "price": 45,
+      "tag": "يومي"
+    },
+    {
+      "id": "offer-family",
+      "title": "عرض العائلة",
+      "desc": "بيتزا كبيرة + أربعة أطباق رئيسية + أربعة مشروبات.",
+      "price": 120,
+      "tag": "لأربعة أشخاص"
+    }
+  ],
+  "reviews": [
+    {
+      "text": "الطلب وصل ساخناً وبالوقت المكتوب.",
+      "name": "أحمد ن."
+    },
+    {
+      "text": "المنيو واضح والأسعار معروفة قبل الطلب.",
+      "name": "لمى ح."
+    },
+    {
+      "text": "الخدمة سريعة والموظفون ودودون.",
+      "name": "سامر ع."
+    }
+  ],
+  "ordering": {
+    "zones": [
+      {
+        "name": "المركز",
+        "fee": 5,
+        "eta": "30–45 دقيقة"
+      },
+      {
+        "name": "الأحياء الشرقية",
+        "fee": 8,
+        "eta": "45–60 دقيقة"
+      },
+      {
+        "name": "خارج المدينة",
+        "fee": 12,
+        "eta": "60–75 دقيقة"
+      }
+    ],
+    "minOrder": 20,
+    "delivery": true,
+    "pickup": true
+  },
+  "orderingEnabled": true
+}

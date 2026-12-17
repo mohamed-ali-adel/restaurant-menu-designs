@@ -531,9 +531,9 @@ body.has-adminbar .header{ top:56px; }
    ▼▼▼  المفتاح الوحيد: الطلبات مشغّلة أم مطفأة  ▼▼▼
    true  = عرض وطلب  (سلة، مناطق توصيل، إرسال الطلب على واتساب)
    false = عرض فقط   (يختفي كل ما يتعلق بالطلب، ويبقى المنيو والعروض والتواصل)
-   غيّر هذه القيمة فقط. لا حقل ثانٍ ولا نسخة ثانية من الكود.
+   هذا السطر هو الافتراضي. لوحة الإدارة (admin.html) تكتب orderingEnabled في content.json، وقيمتها تتقدّم على هذا السطر.
    ═══════════════════════════════════════════════════════════════════════════ */
-const ORDERING_ENABLED = false;
+let ORDERING_ENABLED = false;
 /* ▲▲▲  نهاية المفتاح  ▲▲▲ */
 
 
@@ -676,7 +676,61 @@ const SITE = {
    تقلب الحالة في هذا المتصفح فقط، ولا تغيّر الملف ولا ما يراه الزوار. */
 const ADMIN_PREVIEW = new URLSearchParams(location.search).get("admin") === "1";
 function previewOff() { try { return sessionStorage.getItem("previewOrdering") === "off"; } catch (e) { return false; } }
-const ordering = ORDERING_ENABLED && !(ADMIN_PREVIEW && previewOff());
+let ordering = false;   /* تُضبط في init بعد قراءة content.json */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   محتوى المالك — content.json
+   كل ما يعدّله من لوحة الإدارة (admin.html) يُحفظ في content.json بجوار هذه
+   الصفحة، وتقرأه الصفحة عند كل تحميل. إن غاب الملف أو تعذّر تحميله، يعمل
+   الموقع بالمحتوى المدمج في الكتلة ٢ أعلاه. لا نص مطلوب داخل الكود.
+   ═══════════════════════════════════════════════════════════════════════════ */
+const CONTENT_KEYS = ["name", "tagline", "logoImage", "phoneDisplay", "phoneLink", "whatsapp",
+  "address", "mapsUrl", "instagram", "facebook", "currency", "hours", "categories",
+  "menu", "offers", "reviews", "images", "ordering"];
+const SITE_DEFAULTS = JSON.parse(JSON.stringify(SITE));
+
+function fillDefaults(target, defaults) {
+  Object.keys(defaults).forEach(function (k) {
+    if (target[k] === undefined || target[k] === null) { target[k] = defaults[k]; return; }
+    const dv = defaults[k], tv = target[k];
+    if (dv && typeof dv === "object" && !Array.isArray(dv) && tv && typeof tv === "object" && !Array.isArray(tv)) {
+      fillDefaults(tv, dv);
+    }
+  });
+}
+
+function normalizeMenu(list) {
+  if (!Array.isArray(list)) return;
+  list.forEach(function (it) {
+    if (!it || typeof it !== "object") return;
+    if (!Array.isArray(it.tags)) it.tags = [];
+    if (it.sizes && !Array.isArray(it.sizes)) it.sizes = [];
+    if (it.extras && !Array.isArray(it.extras)) it.extras = [];
+    it.price = Number(it.price) || 0;
+  });
+}
+
+function mergeSite(src) {
+  if (!src || typeof src !== "object") return;
+  CONTENT_KEYS.forEach(function (k) {
+    if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== null && src[k] !== undefined) SITE[k] = src[k];
+  });
+  if (typeof src.orderingEnabled === "boolean") ORDERING_ENABLED = src.orderingEnabled;
+  fillDefaults(SITE, SITE_DEFAULTS);
+  normalizeMenu(SITE.menu);
+  normalizeMenu(SITE.offers);
+}
+
+async function loadSiteContent() {
+  try {
+    const res = await fetch("content.json?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    mergeSite(await res.json());
+  } catch (e) {
+    console.warn("content.json: تعذّر التحميل، عاد الموقع للمحتوى المدمج.", e);
+  }
+}
+
 
 /* ═══════════════════════════════════════════════════════════════════════════
    أدوات صغيرة: اختيار عناصر، تهريب نص، أرقام وعملة، أيقونات، صور بديلة.
@@ -965,7 +1019,8 @@ function renderFooter() {
   $("#footerNote").innerHTML = `© <bdi>${num(new Date().getFullYear())}</bdi> ${esc(SITE.name)} · كل الحقوق محفوظة`;
   $("#footerLinks").innerHTML = `
     <a href="#menu">المنيو</a><a href="#offers">العروض</a><a href="#about">عنّا</a><a href="#contact">تواصل</a>
-    <a href="tel:${esc(SITE.phoneLink)}"><bdi>${esc(SITE.phoneDisplay)}</bdi></a>`;
+    <a href="tel:${esc(SITE.phoneLink)}"><bdi>${esc(SITE.phoneDisplay)}</bdi></a>
+    <a href="admin.html" style="opacity:.6;font-size:12px">إدارة المحتوى</a>`;
 }
 
 /* الشريط السفلي: ثلاث أهداف فقط، لا أكثر */
@@ -1455,7 +1510,9 @@ function injectSchema() {
 /* ═══════════════════════════════════════════════════════════════════════════
    الإقلاع
    ═══════════════════════════════════════════════════════════════════════════ */
-function init() {
+async function init() {
+  await loadSiteContent();
+  ordering = ORDERING_ENABLED && !(ADMIN_PREVIEW && previewOff());
   document.title = SITE.name + (ordering ? " — المنيو والطلب" : " — المنيو");
   renderHeader();
   renderHero();

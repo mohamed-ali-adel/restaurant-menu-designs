@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF9F6">
+<meta name="robots" content="noindex, nofollow">
+<title>إدارة المحتوى — مطعم الرواق</title>
+<!--
+  لوحة إدارة المحتوى.
+  تكتب في content.json داخل المستودع عبر GitHub API، والصفحتان تقرآن نفس الملف.
+  الرمز (token) يُحفظ في هذا المتصفح فقط، ولا يُرسل لأي جهة غير api.github.com.
+-->
+<style>
+:root{
+  --primary:#8C2F1F; --accent:#B8862B; --bg:#FBF9F6; --surface:#FFFFFF;
+  --text:#1D1A17; --text-soft:#5B554E; --hairline:#E7E1D8; --tint:#F3EDE5;
+  --danger:#A32B1C; --ok:#1F6B3A;
+  --radius:12px; --radius-lg:18px;
+  --font:"Noto Sans Arabic","IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#141210; --surface:#1C1917; --text:#F3EEE8; --text-soft:#B5ADA3;
+    --primary:#E0715A; --hairline:#2C2825; --tint:#221E1B; --danger:#F08A76; --ok:#7BC49A; }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.6;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+a{color:var(--primary)}
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--hairline)}
+.bar-in{max-width:880px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.bar h1{margin:0;font-size:17px;line-height:1.3}
+.bar p{margin:2px 0 0;font-size:12px;color:var(--text-soft)}
+main{max-width:880px;margin:0 auto;padding:16px}
+.card{background:var(--surface);border:1px solid var(--hairline);border-radius:var(--radius-lg);margin:0 0 14px;overflow:hidden}
+.card>summary{cursor:pointer;padding:14px 16px;font-weight:600;display:flex;align-items:center;gap:8px;list-style:none}
+.card>summary::-webkit-details-marker{display:none}
+.card>summary::before{content:"›";color:var(--text-soft);transition:transform .15s}
+.card[open]>summary::before{transform:rotate(90deg)}
+.card-body{padding:0 16px 16px}
+h2.sec{margin:26px 4px 10px;font-size:14px;font-weight:700;color:var(--text-soft);letter-spacing:.01em}
+.pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--tint);color:var(--text-soft);border:1px solid var(--hairline)}
+.pill.on{color:var(--ok);border-color:currentColor;background:transparent}
+.pill.off{color:var(--danger);border-color:currentColor;background:transparent}
+.grid{display:grid;gap:10px;grid-template-columns:1fr}
+@media (min-width:600px){ .grid{grid-template-columns:1fr 1fr} .grid .wide{grid-column:1 / -1} }
+.f{display:block}
+.f>span{display:block;font-size:12px;color:var(--text-soft);margin:0 2px 4px}
+input[type=text],input[type=number],input[type=password],textarea,select{
+  width:100%;font:inherit;font-size:15px;color:var(--text);background:var(--bg);
+  border:1px solid var(--hairline);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--primary);outline-offset:-1px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px}
+.chk input{width:22px;height:22px;accent-color:var(--primary)}
+.btn{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;
+  border:1px solid var(--hairline);background:var(--surface);color:var(--text);cursor:pointer;display:inline-flex;
+  align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.ghost{background:transparent}
+.btn.full{width:100%;margin-top:8px}
+.btn:disabled{opacity:.55;cursor:default}
+.link{background:none;border:0;font:inherit;font-size:13px;color:var(--primary);cursor:pointer;padding:8px;min-height:44px}
+.link.danger{color:var(--danger)}
+.item{border:1px solid var(--hairline);border-radius:var(--radius);padding:12px;margin:0 0 10px;background:var(--bg)}
+.item-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.item-head b{font-size:14px}
+.item-head code{font-size:11px;color:var(--text-soft)}
+details.more{margin-top:8px;border-top:1px dashed var(--hairline);padding-top:8px}
+details.more>summary{cursor:pointer;font-size:13px;color:var(--text-soft);min-height:44px;display:flex;align-items:center}
+.cat{border:1px solid var(--hairline);border-radius:var(--radius-lg);padding:14px;margin:0 0 14px;background:var(--surface)}
+.cat-head{display:flex;gap:10px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+.cat-head .f{flex:1;min-width:180px}
+.savebar{position:fixed;inset-inline:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--hairline);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}
+.savebar .wrap{max-width:880px;width:100%;display:flex;gap:10px;align-items:center}
+.savebar .btn.primary{flex:1}
+.toast{position:fixed;bottom:96px;inset-inline:16px;z-index:40;background:var(--text);color:var(--bg);
+  padding:12px 16px;border-radius:var(--radius);font-size:14px;opacity:0;transform:translateY(8px);
+  transition:opacity .2s,transform .2s;pointer-events:none;max-width:560px;margin:0 auto}
+.toast.show{opacity:1;transform:none}
+.banner{margin:0 0 14px;padding:12px 14px;border-radius:var(--radius);border:1px solid var(--hairline);
+  background:var(--tint);font-size:13px;color:var(--text)}
+.banner.err{border-color:var(--danger);color:var(--danger);background:transparent}
+.banner.ok{border-color:var(--ok);color:var(--ok);background:transparent}
+.hint{font-size:12px;color:var(--text-soft);margin:8px 2px 0}
+ol.steps{margin:8px 0 12px;padding-inline-start:20px;font-size:13px;color:var(--text-soft)}
+ol.steps li{margin:0 0 6px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="bar-in">
+    <div>
+      <h1>إدارة المحتوى</h1>
+      <p>المنيو والعنوان والأرقام والتوصيل</p>
+    </div>
+    <a class="btn ghost" href="restaurant-display-and-ordering.html" target="_blank" rel="noopener">عرض الصفحة</a>
+  </div>
+</header>
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <details class="card" id="setup">
+    <summary>الاتصال بحساب GitHub <span id="setupState" class="pill">غير مضبوط</span></summary>
+    <div class="card-body">
+      <p class="hint">الحفظ يكتب في <span class="mono">content.json</span> داخل مستودع الموقع. مرة واحدة فقط، ثم يُحفظ الرمز في هذا المتصفح.</p>
+      <ol class="steps">
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+        <li>الاسم: <b>restaurant-admin</b>، والمدة: سنة.</li>
+        <li>Repository access: <b>Only select repositories</b> ثم اختر <b>restaurant-menu-designs</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>. لا شيء غيرها.</li>
+        <li>Generate token، انسخ الرمز (يبدأ بـ <span class="mono">github_pat_</span>) والصقه هنا.</li>
+      </ol>
+      <label class="f"><span>رمز GitHub</span>
+        <input id="token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_...">
+      </label>
+      <div class="grid" style="margin-top:10px">
+        <label class="f"><span>المستودع (owner/repo)</span><input id="repo" type="text" spellcheck="false"></label>
+        <label class="f"><span>الفرع</span><input id="branch" type="text" spellcheck="false"></label>
+      </div>
+      <button class="btn primary full" id="connectBtn" type="button">تحقق واحفظ الرمز</button>
+      <button class="btn ghost full" id="forgetBtn" type="button">احذف الرمز من هذا المتصفح</button>
+      <p class="hint">الرمز لا يخرج من هذا الجهاز إلا إلى api.github.com. لو ضاع الجهاز، احذف الرمز من إعدادات GitHub وأنشئ غيره.</p>
+    </div>
+  </details>
+
+  <div id="form"></div>
+
+  <div class="card"><div class="card-body">
+    <button class="btn ghost full" id="copyBtn" type="button">انسخ JSON (بديل بلا رمز)</button>
+    <a class="btn ghost full" id="editOnGithub" href="#" target="_blank" rel="noopener">افتح content.json على GitHub</a>
+    <p class="hint">البديل اليدوي: انسخ JSON، افتح الملف على GitHub، الصق، ثم Commit changes.</p>
+  </div></div>
+</main>
+
+<div class="savebar"><div class="wrap">
+  <button class="btn ghost" id="reloadBtn" type="button">تحديث</button>
+  <button class="btn primary" id="saveBtn" type="button">حفظ ونشر</button>
+</div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+/* ═══ الإعداد والحالة ═══ */
+const CFG_KEY = "rmd_cfg_v1";
+const CFG_DEFAULT = { owner: "mohamed-ali-adel", repo: "restaurant-menu-designs", branch: "main", path: "content.json", token: "" };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let cfg = readCfg();
+let doc = null;
+let sha = null;
+
+function readCfg() {
+  try { return Object.assign({}, CFG_DEFAULT, JSON.parse(localStorage.getItem(CFG_KEY) || "{}")); }
+  catch (e) { return Object.assign({}, CFG_DEFAULT); }
+}
+function writeCfg() { try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (e) {} }
+
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 3200);
+}
+function banner(msg, kind) {
+  const b = $("#banner");
+  if (!msg) { b.hidden = true; b.innerHTML = ""; return; }
+  b.hidden = false; b.className = "banner " + (kind || "");
+  b.innerHTML = msg;
+}
+function setSetupState(txt, kind) {
+  const p = $("#setupState"); p.textContent = txt; p.className = "pill " + (kind || "");
+}
+
+/* ═══ مسارات الحقول ═══ */
+function setPath(obj, path, val) {
+  const parts = path.split(".");
+  let o = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (o[parts[i]] === undefined || o[parts[i]] === null || typeof o[parts[i]] !== "object") o[parts[i]] = {};
+    o = o[parts[i]];
+  }
+  o[parts[parts.length - 1]] = val;
+}
+function getPath(obj, path) {
+  return path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+function textToPairs(s) {
+  return String(s || "").split("\n").map((line) => line.trim()).filter(Boolean).map((line) => {
+    const m = line.split("=");
+    const name = (m[0] || "").trim();
+    const price = Number(String(m[1] || "0").replace(/[^\d.-]/g, "")) || 0;
+    return { name, price };
+  }).filter((x) => x.name);
+}
+function pairsToText(arr) {
+  return (Array.isArray(arr) ? arr : []).map((x) => `${x.name} = ${x.price}`).join("\n");
+}
+
+/* ═══ أدوات بناء الحقول ═══ */
+function inp(p, v, o) {
+  o = o || {};
+  const t = o.type || "text";
+  return `<label class="f${o.wide ? " wide" : ""}"><span>${esc(o.label || "")}</span>
+    <input data-p="${p}" data-t="${t}" type="${t === "number" ? "number" : "text"}" value="${esc(v ?? "")}"
+      ${t === "number" ? 'step="any" inputmode="decimal"' : ""}${o.dir ? ` dir="${o.dir}"` : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}></label>`;
+}
+function area(p, v, o) {
+  o = o || {};
+  return `<label class="f${o.wide ? " wide" : ""}"><span>${esc(o.label || "")}</span>
+    <textarea data-p="${p}" data-t="${o.type || "text"}"${o.dir ? ` dir="${o.dir}"` : ""} rows="2">${esc(v ?? "")}</textarea></label>`;
+}
+function chk(p, v, label) {
+  return `<label class="chk"><input type="checkbox" data-p="${p}" data-t="bool" ${v ? "checked" : ""}><span>${esc(label)}</span></label>`;
+}
+function sel(p, v, opts, label) {
+  return `<label class="f"><span>${esc(label)}</span><select data-p="${p}" data-t="text">${opts.map((o) =>
+    `<option value="${esc(o[0])}" ${String(v) === String(o[0]) ? "selected" : ""}>${esc(o[1])}</option>`).join("")}</select></label>`;
+}
+
+/* ═══ الرسم ═══ */
+function render() {
+  const form = $("#form");
+  if (!doc) { form.innerHTML = `<div class="card"><div class="card-body">جارٍ التحميل…</div></div>`; return; }
+  const out = [];
+
+  out.push(`<h2 class="sec">المطعم</h2><div class="card"><div class="card-body"><div class="grid">
+    ${inp("name", doc.name, { label: "اسم المطعم", wide: true })}
+    ${area("tagline", doc.tagline, { label: "سطر الوصف", wide: true })}
+    ${inp("logoImage", doc.logoImage, { label: "مسار الشعار (فارغ = أول حرف من الاسم)", wide: true, dir: "ltr" })}
+  </div></div></div>`);
+
+  out.push(`<h2 class="sec">العنوان والموقع</h2><div class="card"><div class="card-body"><div class="grid">
+    ${area("address", doc.address, { label: "العنوان كما يظهر للزبون", wide: true })}
+    ${inp("mapsUrl", doc.mapsUrl, { label: "رابط الخريطة (Google Maps)", wide: true, dir: "ltr", ph: "https://maps.app.goo.gl/..." })}
+  </div><p class="hint">الخريطة في الصفحة رسم ثابت؛ الرابط يظهر كزر «افتح في الخرائط».</p></div></div>`);
+
+  out.push(`<h2 class="sec">الأرقام والتواصل</h2><div class="card"><div class="card-body"><div class="grid">
+    ${inp("phoneDisplay", doc.phoneDisplay, { label: "رقم الهاتف كما يظهر", dir: "ltr" })}
+    ${inp("phoneLink", doc.phoneLink, { label: "نفس الرقم للاتصال (+ وأرقام فقط)", dir: "ltr" })}
+    ${inp("whatsapp", doc.whatsapp, { label: "واتساب (دولي بلا + ولا مسافات)", dir: "ltr" })}
+    ${inp("instagram", doc.instagram, { label: "إنستغرام (اختياري)", dir: "ltr" })}
+    ${inp("facebook", doc.facebook, { label: "فيسبوك (اختياري)", dir: "ltr" })}
+  </div></div></div>`);
+
+  const cur = doc.currency || {};
+  out.push(`<h2 class="sec">العملة</h2><div class="card"><div class="card-body"><div class="grid">
+    ${inp("currency.symbol", cur.symbol, { label: "رمز العملة" })}
+    ${sel("currency.position", cur.position, [["after", "بعد الرقم"], ["before", "قبل الرقم"]], "موضع الرمز")}
+    ${inp("currency.decimals", cur.decimals, { label: "عدد الخانات العشرية", type: "number" })}
+    ${sel("currency.digits", cur.digits, [["latin", "أرقام لاتينية 1234"], ["arabic", "أرقام عربية ١٢٣٤"]], "شكل الأرقام")}
+  </div></div></div>`);
+
+  const ord = doc.ordering || {};
+  const zones = (Array.isArray(ord.zones) ? ord.zones : []).map((z, i) => `<div class="item">
+      <div class="item-head"><b>${esc(z.name || "منطقة")}</b>
+        <button class="link danger" data-act="delZone" data-i="${i}" type="button">حذف</button></div>
+      <div class="grid">
+        ${inp(`ordering.zones.${i}.name`, z.name, { label: "اسم المنطقة" })}
+        ${inp(`ordering.zones.${i}.fee`, z.fee, { label: "تكلفة التوصيل", type: "number" })}
+        ${inp(`ordering.zones.${i}.eta`, z.eta, { label: "وقت الوصول", wide: true })}
+      </div></div>`).join("");
+  out.push(`<h2 class="sec">الطلبات والتوصيل</h2><div class="card"><div class="card-body">
+    ${chk("orderingEnabled", doc.orderingEnabled !== false, "الطلبات مشغّلة (سلة + واتساب)")}
+    ${chk("ordering.delivery", ord.delivery !== false, "توصيل")}
+    ${chk("ordering.pickup", ord.pickup !== false, "استلام من المطعم")}
+    <div class="grid" style="margin-top:8px">${inp("ordering.minOrder", ord.minOrder, { label: "الحد الأدنى للطلب", type: "number" })}</div>
+    <p class="hint" style="margin-top:12px">تكلفة التوصيل لكل منطقة:</p>
+    ${zones}
+    <button class="btn ghost full" data-act="addZone" type="button">أضف منطقة توصيل</button>
+  </div></div>`);
+
+  out.push(`<h2 class="sec">المنيو</h2>`);
+  (doc.categories || []).forEach((c, ci) => {
+    const items = (doc.menu || []).map((it, i) => ({ it, i })).filter((x) => x.it.cat === c.id);
+    out.push(`<div class="cat">
+      <div class="cat-head">
+        ${inp(`categories.${ci}.name`, c.name, { label: "اسم التصنيف" })}
+        <button class="link danger" data-act="delCat" data-i="${ci}" type="button">حذف التصنيف</button>
+      </div>
+      ${items.map((x) => itemCard(x.it, x.i)).join("") || `<p class="hint">لا أصناف في هذا التصنيف بعد.</p>`}
+      <button class="btn ghost full" data-act="addItem" data-cat="${esc(c.id)}" type="button">أضف صنفاً في ${esc(c.name)}</button>
+    </div>`);
+  });
+  out.push(`<button class="btn ghost full" data-act="addCat" type="button">أضف تصنيفاً</button>`);
+
+  const offers = (doc.offers || []).map((o, i) => `<div class="item">
+      <div class="item-head"><b>${esc(o.title || "عرض")}</b>
+        <button class="link danger" data-act="delOffer" data-i="${i}" type="button">حذف</button></div>
+      <div class="grid">
+        ${inp(`offers.${i}.title`, o.title, { label: "اسم العرض" })}
+        ${inp(`offers.${i}.price`, o.price, { label: "السعر", type: "number" })}
+        ${area(`offers.${i}.desc`, o.desc, { label: "الوصف", wide: true })}
+        ${inp(`offers.${i}.tag`, o.tag, { label: "الشارة (اختياري)" })}
+      </div></div>`).join("");
+  out.push(`<h2 class="sec">العروض</h2><div class="card"><div class="card-body">${offers ||
+    `<p class="hint">لا عروض.</p>`}<button class="btn ghost full" data-act="addOffer" type="button">أضف عرضاً</button></div></div>`);
+
+  form.innerHTML = out.join("");
+}
+
+function itemCard(it, i) {
+  const img = doc.images && doc.images.dishes ? (doc.images.dishes[it.id] || "") : "";
+  return `<div class="item">
+    <div class="item-head"><b>${esc(it.name || "صنف")}</b><code>${esc(it.id)}</code>
+      <button class="link danger" data-act="delItem" data-i="${i}" type="button">حذف</button></div>
+    <div class="grid">
+      ${inp(`menu.${i}.name`, it.name, { label: "الاسم" })}
+      ${inp(`menu.${i}.price`, it.price, { label: "السعر", type: "number" })}
+      ${area(`menu.${i}.desc`, it.desc, { label: "الوصف", wide: true })}
+      ${inp(`menu.${i}.tags`, (Array.isArray(it.tags) ? it.tags : []).join("، "), { label: "الوسوم، مفصولة بفاصلة", wide: true, type: "csv" })}
+      ${inp(`images.dishes.${it.id}`, img, { label: "صورة الصنف (مسار داخل images/)", wide: true, dir: "ltr" })}
+      ${chk(`menu.${i}.available`, it.available !== false, "متوفر اليوم")}
+    </div>
+    <details class="more"><summary>أحجام وإضافات</summary>
+      ${area(`menu.${i}.sizes`, pairsToText(it.sizes), { label: "الأحجام، سطر لكل حجم: الاسم = فرق السعر", wide: true, type: "pairs" })}
+      ${area(`menu.${i}.extras`, pairsToText(it.extras), { label: "الإضافات، سطر لكل إضافة: الاسم = السعر", wide: true, type: "pairs" })}
+    </details>
+  </div>`;
+}
+
+/* ═══ التعديل ═══ */
+function onEdit(ev) {
+  const el = ev.target.closest("[data-p]");
+  if (!el || !doc) return;
+  const p = el.dataset.p;
+  const t = el.dataset.t || "text";
+  let v;
+  if (t === "bool") v = el.checked;
+  else if (t === "number") v = el.value === "" ? 0 : Number(el.value);
+  else if (t === "csv") v = el.value.split(/[,،]/).map((s) => s.trim()).filter(Boolean);
+  else if (t === "pairs") v = textToPairs(el.value);
+  else v = el.value;
+  setPath(doc, p, v);
+  if (p.endsWith(".name") || p.endsWith(".title")) {
+    const head = el.closest(".item") && el.closest(".item").querySelector(".item-head b");
+    if (head) head.textContent = el.value || "صنف";
+  }
+}
+$("#form").addEventListener("input", onEdit);
+$("#form").addEventListener("change", onEdit);
+
+$("#form").addEventListener("click", (ev) => {
+  const b = ev.target.closest("[data-act]");
+  if (!b || !doc) return;
+  const act = b.dataset.act;
+  const i = Number(b.dataset.i);
+  if (act === "delItem") {
+    if (!confirm("حذف الصنف نهائياً من المنيو؟")) return;
+    doc.menu.splice(i, 1); render();
+  } else if (act === "addItem") {
+    const id = "it-" + Date.now().toString(36);
+    doc.menu.push({ id, cat: b.dataset.cat, name: "صنف جديد", desc: "", price: 0, tags: [], available: true });
+    render();
+  } else if (act === "addCat") {
+    doc.categories.push({ id: "cat-" + Date.now().toString(36), name: "تصنيف جديد" });
+    render();
+  } else if (act === "delCat") {
+    const c = doc.categories[i];
+    if (!c) return;
+    if (doc.menu.some((x) => x.cat === c.id)) { alert("هذا التصنيف فيه أصناف. انقلها أو احذفها أولاً."); return; }
+    if (!confirm("حذف التصنيف؟")) return;
+    doc.categories.splice(i, 1); render();
+  } else if (act === "addZone") {
+    doc.ordering.zones.push({ name: "منطقة جديدة", fee: 0, eta: "" });
+    render();
+  } else if (act === "delZone") {
+    doc.ordering.zones.splice(i, 1); render();
+  } else if (act === "addOffer") {
+    doc.offers.push({ id: "offer-" + Date.now().toString(36), title: "عرض جديد", desc: "", price: 0, tag: "" });
+    render();
+  } else if (act === "delOffer") {
+    if (!confirm("حذف العرض؟")) return;
+    doc.offers.splice(i, 1); render();
+  }
+});
+
+/* ═══ التحميل ═══ */
+function normalize() {
+  doc = doc && typeof doc === "object" ? doc : {};
+  doc.categories = Array.isArray(doc.categories) ? doc.categories : [];
+  doc.menu = Array.isArray(doc.menu) ? doc.menu : [];
+  doc.offers = Array.isArray(doc.offers) ? doc.offers : [];
+  doc.hours = Array.isArray(doc.hours) ? doc.hours : [];
+  doc.currency = doc.currency && typeof doc.currency === "object" ? doc.currency : {};
+  doc.images = doc.images && typeof doc.images === "object" ? doc.images : {};
+  doc.images.dishes = doc.images.dishes && typeof doc.images.dishes === "object" ? doc.images.dishes : {};
+  doc.ordering = doc.ordering && typeof doc.ordering === "object" ? doc.ordering : {};
+  doc.ordering.zones = Array.isArray(doc.ordering.zones) ? doc.ordering.zones : [];
+  doc.menu.forEach((it) => { if (!Array.isArray(it.tags)) it.tags = []; });
+}
+
+function b64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function unb64(s) {
+  const bin = atob(String(s || "").replace(/\s/g, ""));
+  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+function apiUrl() {
+  return `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.path}`;
+}
+function headers() {
+  return { "Authorization": "Bearer " + cfg.token, "Accept": "application/vnd.github+json" };
+}
+function apiError(status) {
+  if (status === 401) return "الرمز غير صالح أو منتهي. أنشئ رمزاً جديداً والصقه في قسم الاتصال.";
+  if (status === 403) return "الرمز بلا صلاحية كتابة. تأكد أن Contents = Read and write على هذا المستودع.";
+  if (status === 404) return "لم أجد المستودع أو الملف. راجع اسم المستودع والفرع، وتأكد أن الرمز يشمل هذا المستودع.";
+  if (status === 409) return "تعارض: الملف تغيّر من مكان آخر. اضغط تحديث ثم أعد الحفظ.";
+  if (status === 422) return "الطلب مرفوض (422). غالباً sha غير مطابق. اضغط تحديث ثم أعد الحفظ.";
+  return "فشل الطلب (" + status + "). تحقق من الاتصال وحاول مرة أخرى.";
+}
+
+async function load() {
+  banner("جارٍ تحميل المحتوى…");
+  try {
+    if (cfg.token) {
+      const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
+      if (r.ok) {
+        const j = await r.json();
+        sha = j.sha;
+        doc = JSON.parse(unb64(j.content));
+        normalize(); render(); banner(null);
+        return;
+      }
+      if (r.status !== 404) throw new Error(apiError(r.status));
+      sha = null;
+    }
+    const r = await fetch("content.json?v=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("content.json غير موجود في الموقع بعد. احفظ مرة واحدة من هنا لإنشائه.");
+    doc = await r.json();
+    normalize(); render(); banner(null);
+  } catch (e) {
+    banner(e.message || "تعذّر تحميل المحتوى.", "err");
+    if (!doc) render();
+  }
+}
+
+/* ═══ الحفظ ═══ */
+async function save() {
+  if (!doc) return;
+  if (!cfg.token) {
+    $("#setup").open = true;
+    banner("أضف رمز GitHub أولاً من قسم الاتصال، أو استخدم البديل اليدوي: انسخ JSON والصقه على GitHub.", "err");
+    return;
+  }
+  const btn = $("#saveBtn");
+  btn.disabled = true; btn.textContent = "جارٍ الحفظ…";
+  banner("جارٍ الحفظ على GitHub…");
+  try {
+    const r = await fetch(`${apiUrl()}?ref=${encodeURIComponent(cfg.branch)}&t=${Date.now()}`, { headers: headers(), cache: "no-store" });
+    if (r.status === 404) sha = null;
+    else if (!r.ok) throw new Error(apiError(r.status));
+    else sha = (await r.json()).sha;
+
+    const body = {
+      message: "لوحة الإدارة: تحديث المحتوى",
+      content: b64(JSON.stringify(doc, null, 2) + "\n"),
+      branch: cfg.branch
+    };
+    if (sha) body.sha = sha;
+
+    const p = await fetch(apiUrl(), {
+      method: "PUT",
+      headers: Object.assign({ "Content-Type": "application/json" }, headers()),
+      body: JSON.stringify(body)
+    });
+    if (!p.ok) throw new Error(apiError(p.status));
+    const j = await p.json();
+    if (j && j.content && j.content.sha) sha = j.content.sha;
+    const link = j && j.commit && j.commit.html_url
+      ? ` <a href="${esc(j.commit.html_url)}" target="_blank" rel="noopener">النسخة المحفوظة</a>` : "";
+    banner("تم الحفظ. التغيير يظهر على الصفحتين خلال دقيقة تقريباً." + link, "ok");
+    toast("تم الحفظ");
+  } catch (e) {
+    banner(e.message || "فشل الحفظ.", "err");
+  } finally {
+    btn.disabled = false; btn.textContent = "حفظ ونشر";
+  }
+}
+
+/* ═══ الاتصال ═══ */
+async function connect() {
+  const token = $("#token").value.trim();
+  const repoRaw = $("#repo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "");
+  const branch = $("#branch").value.trim() || "main";
+  if (!token) { setSetupState("أضف الرمز", "off"); return; }
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repoRaw)) { setSetupState("اسم المستودع غير صحيح", "off"); return; }
+  const [owner, repo] = repoRaw.split("/");
+  cfg = Object.assign({}, cfg, { owner, repo, branch, token });
+  setSetupState("جارٍ التحقق…");
+  try {
+    const r = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: headers(), cache: "no-store" });
+    if (!r.ok) throw new Error(apiError(r.status));
+    writeCfg();
+    setSetupState("متصل", "on");
+    toast("تم حفظ الرمز في هذا المتصفح");
+    $("#token").value = "";
+    load();
+  } catch (e) {
+    setSetupState("فشل الاتصال", "off");
+    banner(e.message || "تعذّر التحقق من الرمز.", "err");
+  }
+}
+
+function updateSetupState() {
+  setSetupState(cfg.token ? "مضبوط" : "غير مضبوط", cfg.token ? "on" : "");
+}
+
+/* ═══ أزرار ═══ */
+$("#saveBtn").addEventListener("click", save);
+$("#reloadBtn").addEventListener("click", load);
+$("#connectBtn").addEventListener("click", connect);
+$("#forgetBtn").addEventListener("click", () => {
+  cfg.token = ""; writeCfg(); updateSetupState(); toast("حُذف الرمز من هذا المتصفح");
+});
+$("#copyBtn").addEventListener("click", async () => {
+  const text = JSON.stringify(doc || {}, null, 2) + "\n";
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("نُسخ JSON");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("نُسخ JSON"); } catch (e2) { toast("لم يتم النسخ، حدّد النص يدوياً"); }
+    document.body.removeChild(ta);
+  }
+});
+
+/* ═══ الإقلاع ═══ */
+$("#repo").value = cfg.owner + "/" + cfg.repo;
+$("#branch").value = cfg.branch;
+$("#editOnGithub").href = `https://github.com/${cfg.owner}/${cfg.repo}/edit/${cfg.branch}/${cfg.path}`;
+updateSetupState();
+load();
+</script>
+</body>
+</html>
